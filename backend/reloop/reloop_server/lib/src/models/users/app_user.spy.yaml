@@ -1,0 +1,22 @@
+### Core platform user account (separate from SQL reserved keyword `user`).
+class: AppUser
+table: app_users
+fields:
+  email: String
+  passwordHash: String
+  passwordSalt: String
+  fullName: String
+  phone: String?
+  primaryRole: String
+  status: String, default='active'
+  isVerified: bool, default=false
+  authUserId: String?
+  lastLoginAt: DateTime?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  app_user_email_unique_idx:
+    fields: email
+    unique: true
+  app_user_role_idx:
+    fields: primaryRole

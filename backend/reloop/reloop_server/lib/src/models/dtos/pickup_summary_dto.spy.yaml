@@ -1,0 +1,17 @@
+### Pickup request summary view matching the frontend Scrap Collection screen.
+class: PickupSummaryDto
+fields:
+  id: String
+  numericId: int
+  trackingId: String
+  address: String
+  materials: List<String>
+  estimatedKg: double
+  actualCollectedKg: double
+  estimatedPayout: double
+  slot: String
+  status: String
+  statusStep: int
+  collectorName: String
+  createdAt: String
+  createdAtIso: DateTime

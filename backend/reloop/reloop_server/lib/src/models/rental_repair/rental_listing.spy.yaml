@@ -1,0 +1,22 @@
+### Reusable tool, packaging, pallet, or equipment listing available for rent.
+class: RentalListing
+table: rental_listings
+fields:
+  ownerId: int, relation(parent=app_users)
+  categoryId: int?, relation(parent=material_categories)
+  title: String
+  description: String
+  assetType: String
+  dailyRate: double
+  depositAmount: double, default=0.0
+  availableUnits: int, default=1
+  location: String
+  condition: String, default='good'
+  status: String, default='available'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  rental_listing_owner_idx:
+    fields: ownerId
+  rental_listing_status_idx:
+    fields: status

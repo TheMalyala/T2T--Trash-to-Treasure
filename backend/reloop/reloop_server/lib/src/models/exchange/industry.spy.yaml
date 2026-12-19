@@ -1,0 +1,14 @@
+### Industrial sector definition for cross-industry resource exchange.
+class: Industry
+table: industries
+fields:
+  code: String
+  name: String
+  description: String
+  typicalOutputsJson: String
+  typicalInputsJson: String
+  createdAt: DateTime
+indexes:
+  industry_code_unique_idx:
+    fields: code
+    unique: true

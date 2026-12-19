@@ -1,0 +1,11 @@
+### Aggregated analytics returned for a producer dashboard.
+class: ProducerAnalytics
+fields:
+  totalListings: int
+  activeListings: int
+  totalVolumeKg: double
+  soldVolumeKg: double
+  totalRevenue: double
+  totalCo2OffsetKg: double
+  pendingCollectionRequests: int
+  completedTransactions: int

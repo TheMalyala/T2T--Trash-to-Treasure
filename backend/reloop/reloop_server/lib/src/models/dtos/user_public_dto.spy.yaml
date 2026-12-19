@@ -1,0 +1,12 @@
+### Public safe user representation (never exposes passwordHash or passwordSalt).
+class: UserPublicDto
+fields:
+  id: int
+  email: String
+  fullName: String
+  phone: String?
+  primaryRole: String
+  roles: List<String>
+  status: String
+  isVerified: bool
+  createdAt: DateTime

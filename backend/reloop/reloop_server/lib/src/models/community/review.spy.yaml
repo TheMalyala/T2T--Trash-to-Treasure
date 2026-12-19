@@ -1,0 +1,14 @@
+### Written community review linked to a rating or counterparty.
+class: Review
+table: reviews
+fields:
+  authorId: int, relation(parent=app_users)
+  targetUserId: int, relation(parent=app_users)
+  ratingId: int?, relation(parent=ratings)
+  comment: String
+  tagsJson: String?
+  isVisible: bool, default=true
+  createdAt: DateTime
+indexes:
+  review_target_idx:
+    fields: targetUserId

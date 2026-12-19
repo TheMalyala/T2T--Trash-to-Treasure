@@ -1,0 +1,9 @@
+name: reloop_shared
+description: Shared domain constants, validation rules, and circular economy metadata for ReLoop.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '^3.12.2'
+
+resolution: workspace

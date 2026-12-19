@@ -1,0 +1,21 @@
+### Repair or refurbishment service offered on the circular platform.
+class: RepairService
+table: repair_services
+fields:
+  providerId: int, relation(parent=app_users)
+  title: String
+  description: String
+  specialty: String
+  supportedCategoriesJson: String
+  baseFee: double
+  location: String
+  turnaroundDays: int, default=3
+  ratingAvg: double, default=5.0
+  status: String, default='active'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  repair_service_provider_idx:
+    fields: providerId
+  repair_service_status_idx:
+    fields: status

@@ -1,0 +1,24 @@
+### Confirmed purchase order generated from an accepted offer or direct deal.
+class: OrderRecord
+table: orders
+fields:
+  orderCode: String
+  materialId: int, relation(parent=materials)
+  offerId: int?, relation(parent=offers)
+  buyerId: int, relation(parent=app_users)
+  sellerId: int, relation(parent=app_users)
+  quantityKg: double
+  unitPricePerKg: double
+  totalAmount: double
+  deliveryAddress: String?
+  status: String, default='confirmed'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  order_code_unique_idx:
+    fields: orderCode
+    unique: true
+  order_buyer_idx:
+    fields: buyerId
+  order_seller_idx:
+    fields: sellerId

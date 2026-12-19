@@ -1,0 +1,14 @@
+### Complete traceability view for a tracked material batch.
+class: TraceRecordDto
+fields:
+  trackingId: String
+  material: String
+  weightKg: double
+  origin: String
+  collector: String
+  destination: String
+  currentStep: int
+  co2SavedKg: double
+  status: String
+  qrPayload: String
+  checkpoints: List<TraceCheckpointDto>

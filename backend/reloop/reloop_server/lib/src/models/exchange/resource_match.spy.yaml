@@ -1,0 +1,19 @@
+### Automated or AI-assisted match between a surplus material and an industry requirement.
+class: ResourceMatch
+table: resource_matches
+fields:
+  materialId: int, relation(parent=materials)
+  industryRequirementId: int?, relation(parent=industry_requirements)
+  materialRequirementId: int?, relation(parent=material_requirements)
+  matchScore: double
+  rationale: String
+  estimatedSavingsAmount: double, default=0.0
+  estimatedCo2SavedKg: double, default=0.0
+  status: String, default='suggested'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  resource_match_material_idx:
+    fields: materialId
+  resource_match_status_idx:
+    fields: status

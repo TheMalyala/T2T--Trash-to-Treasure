@@ -1,0 +1,6 @@
+### Structured domain error raised by ReLoop endpoints.
+exception: ReLoopException
+fields:
+  message: String
+  code: String
+  statusCode: int

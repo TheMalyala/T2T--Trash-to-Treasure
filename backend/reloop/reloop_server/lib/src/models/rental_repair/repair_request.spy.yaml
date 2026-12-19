@@ -1,0 +1,19 @@
+### Customer repair job request linked to a repair service provider.
+class: RepairRequest
+table: repair_requests
+fields:
+  repairServiceId: int, relation(parent=repair_services)
+  customerId: int, relation(parent=app_users)
+  itemDescription: String
+  issueDetails: String
+  estimatedCost: double?
+  finalCost: double?
+  scheduledDate: DateTime?
+  status: String, default='pending'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  repair_request_service_idx:
+    fields: repairServiceId
+  repair_request_customer_idx:
+    fields: customerId

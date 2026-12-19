@@ -1,0 +1,18 @@
+### Assignment of a collection request to a verified collector.
+class: CollectionAssignment
+table: collection_assignments
+fields:
+  collectionRequestId: int, relation(parent=collection_requests)
+  collectorId: int, relation(parent=app_users)
+  status: String, default='assigned'
+  rejectionReason: String?
+  acceptedAt: DateTime?
+  rejectedAt: DateTime?
+  estimatedArrivalMinutes: int, default=20
+  assignedAt: DateTime
+  updatedAt: DateTime
+indexes:
+  collection_assign_req_idx:
+    fields: collectionRequestId
+  collection_assign_collector_idx:
+    fields: collectorId

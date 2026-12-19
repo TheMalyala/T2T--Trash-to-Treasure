@@ -1,0 +1,14 @@
+### User reward points wallet account.
+class: Reward
+table: rewards
+fields:
+  userId: int, relation(parent=app_users)
+  pointsBalance: int, default=0
+  lifetimeEarned: int, default=0
+  lifetimeRedeemed: int, default=0
+  tier: String, default='Seed'
+  updatedAt: DateTime
+indexes:
+  reward_user_unique_idx:
+    fields: userId
+    unique: true

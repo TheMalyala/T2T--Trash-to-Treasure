@@ -1,0 +1,13 @@
+### Collector directory entry matching the Scrap Collection view.
+class: CollectorProfileDto
+fields:
+  id: String
+  numericId: int
+  name: String
+  zone: String
+  vehicle: String
+  rating: double
+  completedPickups: int
+  etaMin: int
+  accepts: List<String>
+  verified: bool

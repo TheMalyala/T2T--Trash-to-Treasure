@@ -1,0 +1,24 @@
+### Cooperative material pooling group combining smaller lots into bulk industrial volume.
+class: MaterialPooling
+table: material_poolings
+fields:
+  poolCode: String
+  categoryId: int, relation(parent=material_categories)
+  creatorUserId: int, relation(parent=app_users)
+  title: String
+  targetWeightKg: double
+  currentWeightKg: double, default=0.0
+  participantCount: int, default=1
+  memberUserIdsJson: String, default='[]'
+  offeredPricePerKg: double
+  collectionZone: String
+  deadline: DateTime?
+  status: String, default='open'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  material_pooling_code_unique_idx:
+    fields: poolCode
+    unique: true
+  material_pooling_status_idx:
+    fields: status

@@ -1,0 +1,24 @@
+### Offer placed by a consumer or buyer against a material listing.
+class: Offer
+table: offers
+fields:
+  materialId: int, relation(parent=materials)
+  buyerId: int, relation(parent=app_users)
+  sellerId: int, relation(parent=app_users)
+  quantityKg: double
+  offeredPricePerKg: double
+  totalAmount: double
+  message: String?
+  status: String, default='pending'
+  expiresAt: DateTime?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  offer_material_idx:
+    fields: materialId
+  offer_buyer_idx:
+    fields: buyerId
+  offer_seller_idx:
+    fields: sellerId
+  offer_status_idx:
+    fields: status

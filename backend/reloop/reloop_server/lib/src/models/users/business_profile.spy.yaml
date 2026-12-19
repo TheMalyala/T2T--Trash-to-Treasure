@@ -1,0 +1,22 @@
+### Verified business or industrial organization profile.
+class: BusinessProfile
+table: business_profiles
+fields:
+  userId: int, relation(parent=app_users)
+  businessName: String
+  businessType: String
+  registrationNumber: String?
+  gstOrTaxId: String?
+  eprLicenseNumber: String?
+  address: String
+  zone: String?
+  capacityKgPerDay: double, default=0.0
+  verificationStatus: String, default='pending'
+  verifiedAt: DateTime?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  business_profile_user_idx:
+    fields: userId
+  business_profile_status_idx:
+    fields: verificationStatus

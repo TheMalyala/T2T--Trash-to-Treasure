@@ -1,0 +1,17 @@
+### In-app user notification record.
+class: NotificationRecord
+table: notifications
+fields:
+  userId: int, relation(parent=app_users)
+  title: String
+  message: String
+  category: String, default='general'
+  referenceType: String?
+  referenceId: int?
+  isRead: bool, default=false
+  createdAt: DateTime
+indexes:
+  notification_user_idx:
+    fields: userId
+  notification_read_idx:
+    fields: userId, isRead

@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: reloop
+      POSTGRES_PASSWORD: "qtnLgpA-yLuloxRQlMv32ls84dGMx9Ov"
+    volumes:
+      - reloop_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: reloop_test
+      POSTGRES_PASSWORD: "zyeJBnoLNPMDppea2hw89Uxayk8hoaN6"
+    volumes:
+      - reloop_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  reloop_data:
+  reloop_test_data:

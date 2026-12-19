@@ -1,0 +1,18 @@
+### Weighbridge or optical quantity verification record.
+class: QuantityVerification
+table: quantity_verifications
+fields:
+  collectionRecordId: int, relation(parent=collection_records)
+  verifiedByUserId: int, relation(parent=app_users)
+  claimedWeightKg: double
+  verifiedWeightKg: double
+  discrepancyKg: double
+  moisturePercent: double?
+  purityPercent: double?
+  method: String, default='digital_scale'
+  status: String, default='verified'
+  notes: String?
+  verifiedAt: DateTime
+indexes:
+  quantity_verification_record_idx:
+    fields: collectionRecordId

@@ -1,0 +1,24 @@
+### Physical lot or batch of material tracked through its lifecycle.
+class: MaterialBatch
+table: material_batches
+fields:
+  batchCode: String
+  materialId: int?, relation(parent=materials)
+  categoryId: int, relation(parent=material_categories)
+  ownerId: int, relation(parent=app_users)
+  parentBatchId: int?, relation(parent=material_batches)
+  weightKg: double
+  remainingWeightKg: double
+  grade: String, default='Sorted'
+  purityPercent: double, default=95.0
+  moisturePercent: double?
+  originLocation: String
+  status: String, default='active'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  material_batch_code_unique_idx:
+    fields: batchCode
+    unique: true
+  material_batch_owner_idx:
+    fields: ownerId

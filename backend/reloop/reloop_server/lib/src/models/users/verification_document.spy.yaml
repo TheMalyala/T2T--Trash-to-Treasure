@@ -1,0 +1,20 @@
+### KYC / EPR compliance verification document submitted by a user or business.
+class: VerificationDocument
+table: verification_documents
+fields:
+  userId: int, relation(parent=app_users)
+  businessProfileId: int?, relation(parent=business_profiles)
+  documentType: String
+  documentUrl: String
+  documentNumber: String?
+  status: String, default='pending'
+  reviewNotes: String?
+  reviewedByUserId: int?, relation(parent=app_users)
+  reviewedAt: DateTime?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  verification_doc_user_idx:
+    fields: userId
+  verification_doc_status_idx:
+    fields: status

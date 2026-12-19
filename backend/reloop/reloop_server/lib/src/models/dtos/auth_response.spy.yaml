@@ -1,0 +1,6 @@
+### Authentication result containing signed access token and safe user info.
+class: AuthResponse
+fields:
+  token: String
+  user: UserPublicDto
+  expiresAt: DateTime

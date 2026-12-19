@@ -1,0 +1,13 @@
+### Numeric rating given after a transaction, collection, or service.
+class: Rating
+table: ratings
+fields:
+  raterId: int, relation(parent=app_users)
+  targetUserId: int, relation(parent=app_users)
+  transactionId: int?, relation(parent=transactions)
+  collectionRequestId: int?, relation(parent=collection_requests)
+  score: int
+  createdAt: DateTime
+indexes:
+  rating_target_idx:
+    fields: targetUserId

@@ -1,0 +1,13 @@
+### Role assignment record supporting multi-role RBAC.
+class: UserRoleAssignment
+table: user_roles
+fields:
+  userId: int, relation(parent=app_users)
+  role: String
+  assignedByUserId: int?, relation(parent=app_users)
+  isActive: bool, default=true
+  createdAt: DateTime
+indexes:
+  user_role_unique_idx:
+    fields: userId, role
+    unique: true

@@ -1,0 +1,14 @@
+### Counter-offer negotiated on top of an existing offer.
+class: CounterOffer
+table: counter_offers
+fields:
+  offerId: int, relation(parent=offers)
+  senderId: int, relation(parent=app_users)
+  proposedPricePerKg: double
+  proposedQuantityKg: double
+  message: String?
+  status: String, default='pending'
+  createdAt: DateTime
+indexes:
+  counter_offer_offer_idx:
+    fields: offerId

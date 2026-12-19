@@ -1,0 +1,21 @@
+### Feedstock or surplus requirement posted by an industrial organization.
+class: IndustryRequirement
+table: industry_requirements
+fields:
+  industryId: int, relation(parent=industries)
+  organizationUserId: int, relation(parent=app_users)
+  categoryId: int, relation(parent=material_categories)
+  title: String
+  specification: String
+  quantityKg: double
+  maxPricePerKg: double
+  frequency: String, default='one_time'
+  location: String
+  status: String, default='open'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  industry_req_industry_idx:
+    fields: industryId
+  industry_req_status_idx:
+    fields: status

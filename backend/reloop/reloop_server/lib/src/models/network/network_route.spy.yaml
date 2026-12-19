@@ -1,0 +1,20 @@
+### Live aerial network corridor route persisted in PostgreSQL.
+class: NetworkRoute
+table: network_routes
+fields:
+  routeKey: String
+  fromNodeKey: String
+  toNodeKey: String
+  materialSlug: String
+  pathSvg: String
+  trailPathSvg: String?
+  volumeKg: double
+  eta: String
+  co2SavedKg: double
+  isPrimary: bool, default=false
+  waypointsJson: String?
+  updatedAt: DateTime
+indexes:
+  network_route_key_unique_idx:
+    fields: routeKey
+    unique: true

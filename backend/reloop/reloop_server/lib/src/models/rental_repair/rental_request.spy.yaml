@@ -1,0 +1,21 @@
+### Rental booking request tracking checkout and return status.
+class: RentalRequest
+table: rental_requests
+fields:
+  rentalListingId: int, relation(parent=rental_listings)
+  renterId: int, relation(parent=app_users)
+  unitsRequested: int, default=1
+  startDate: DateTime
+  endDate: DateTime
+  totalFee: double
+  depositAmount: double, default=0.0
+  returnCondition: String?
+  returnedAt: DateTime?
+  status: String, default='requested'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  rental_request_listing_idx:
+    fields: rentalListingId
+  rental_request_renter_idx:
+    fields: renterId

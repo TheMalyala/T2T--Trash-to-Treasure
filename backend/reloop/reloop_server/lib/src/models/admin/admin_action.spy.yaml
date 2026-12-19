@@ -1,0 +1,14 @@
+### Audit trail of administrative moderation, verification, and governance actions.
+class: AdminAction
+table: admin_actions
+fields:
+  adminUserId: int, relation(parent=app_users)
+  actionType: String
+  targetEntity: String
+  targetId: int
+  reason: String?
+  metadataJson: String?
+  createdAt: DateTime
+indexes:
+  admin_action_admin_idx:
+    fields: adminUserId

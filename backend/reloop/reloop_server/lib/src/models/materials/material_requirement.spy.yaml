@@ -1,0 +1,22 @@
+### Consumer or recycler posted material procurement requirement.
+class: MaterialRequirement
+table: material_requirements
+fields:
+  requesterId: int, relation(parent=app_users)
+  categoryId: int, relation(parent=material_categories)
+  title: String
+  description: String
+  requiredQuantityKg: double
+  fulfilledQuantityKg: double, default=0.0
+  maxPricePerKg: double
+  preferredGrade: String, default='Sorted'
+  deliveryLocation: String
+  neededBy: DateTime?
+  status: String, default='open'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  material_req_requester_idx:
+    fields: requesterId
+  material_req_status_idx:
+    fields: status

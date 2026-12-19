@@ -1,0 +1,18 @@
+### Circular economy material category catalog.
+class: MaterialCategory
+table: material_categories
+fields:
+  slug: String
+  label: String
+  shortLabel: String
+  colorHex: String
+  avgRatePerKg: double
+  co2Factor: double
+  isRestricted: bool, default=false
+  requiresEprLicense: bool, default=false
+  description: String?
+  createdAt: DateTime
+indexes:
+  material_category_slug_unique_idx:
+    fields: slug
+    unique: true

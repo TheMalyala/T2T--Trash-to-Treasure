@@ -1,0 +1,9 @@
+### Single checkpoint in a QR batch traceability chain.
+class: TraceCheckpointDto
+fields:
+  step: int
+  title: String
+  location: String
+  timestamp: String
+  note: String
+  done: bool

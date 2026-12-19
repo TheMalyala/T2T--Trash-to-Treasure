@@ -1,0 +1,21 @@
+### Verified recycling, sorting, or micro-hub facility managed by admins.
+class: Facility
+table: facilities
+fields:
+  code: String
+  name: String
+  facilityType: String
+  zone: String
+  address: String
+  acceptedCategoriesJson: String
+  dailyCapacityKg: double
+  currentLoadKg: double, default=0.0
+  isCertified: bool, default=true
+  certifications: String?
+  status: String, default='active'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  facility_code_unique_idx:
+    fields: code
+    unique: true

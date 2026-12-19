@@ -1,0 +1,15 @@
+### Immutable audit trail of every event affecting a tracked material batch.
+class: MaterialHistory
+table: material_histories
+fields:
+  qrTrackingId: int, relation(parent=qr_trackings)
+  actorUserId: int?, relation(parent=app_users)
+  eventType: String
+  description: String
+  location: String?
+  weightKg: double?
+  metadataJson: String?
+  createdAt: DateTime
+indexes:
+  material_history_qr_idx:
+    fields: qrTrackingId

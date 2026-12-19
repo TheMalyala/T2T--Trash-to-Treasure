@@ -1,0 +1,17 @@
+### Daily or periodic platform-wide sustainability and operations analytics snapshot.
+class: PlatformAnalytics
+table: platform_analytics
+fields:
+  snapshotDate: DateTime
+  totalUsers: int
+  activeListings: int
+  totalCollections: int
+  totalMaterialKg: double
+  totalCo2SavedKg: double
+  totalTransactionVolume: double
+  openDisputes: int
+  activeFacilities: int
+  createdAt: DateTime
+indexes:
+  platform_analytics_date_idx:
+    fields: snapshotDate

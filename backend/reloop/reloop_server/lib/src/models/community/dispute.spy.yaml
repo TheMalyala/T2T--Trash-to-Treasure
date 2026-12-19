@@ -1,0 +1,23 @@
+### Dispute raised on a transaction or collection request.
+class: Dispute
+table: disputes
+fields:
+  disputeCode: String
+  raisedByUserId: int, relation(parent=app_users)
+  againstUserId: int?, relation(parent=app_users)
+  transactionId: int?, relation(parent=transactions)
+  collectionRequestId: int?, relation(parent=collection_requests)
+  reason: String
+  description: String
+  status: String, default='open'
+  resolutionNotes: String?
+  resolvedByUserId: int?, relation(parent=app_users)
+  resolvedAt: DateTime?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  dispute_code_unique_idx:
+    fields: disputeCode
+    unique: true
+  dispute_status_idx:
+    fields: status

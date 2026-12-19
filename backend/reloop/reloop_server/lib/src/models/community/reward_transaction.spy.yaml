@@ -1,0 +1,14 @@
+### Immutable reward points ledger entry.
+class: RewardTransaction
+table: reward_transactions
+fields:
+  rewardId: int, relation(parent=rewards)
+  userId: int, relation(parent=app_users)
+  pointsDelta: int
+  reason: String
+  referenceType: String?
+  referenceId: int?
+  createdAt: DateTime
+indexes:
+  reward_tx_user_idx:
+    fields: userId

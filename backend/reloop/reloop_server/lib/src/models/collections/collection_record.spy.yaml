@@ -1,0 +1,21 @@
+### Actual pickup/delivery execution log supporting partial collections.
+class: CollectionRecord
+table: collection_records
+fields:
+  collectionRequestId: int, relation(parent=collection_requests)
+  assignmentId: int?, relation(parent=collection_assignments)
+  collectorId: int, relation(parent=app_users)
+  batchId: int?, relation(parent=material_batches)
+  collectedWeightKg: double
+  isPartial: bool, default=false
+  pickupConfirmedAt: DateTime?
+  deliveryConfirmedAt: DateTime?
+  payoutAmount: double, default=0.0
+  destinationFacilityId: int?, relation(parent=facilities)
+  notes: String?
+  createdAt: DateTime
+indexes:
+  collection_record_req_idx:
+    fields: collectionRequestId
+  collection_record_collector_idx:
+    fields: collectorId

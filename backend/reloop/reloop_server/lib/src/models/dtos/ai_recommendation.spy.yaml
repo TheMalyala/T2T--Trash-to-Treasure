@@ -1,0 +1,11 @@
+### Circular AI decision recommendation result.
+class: AiRecommendation
+fields:
+  categorySlug: String
+  confidence: double
+  primaryPath: String
+  rationale: String
+  suggestedApplications: List<String>
+  crossIndustryOpportunities: List<String>
+  alternativeDestinations: List<String>
+  estimatedCo2SavedPerKg: double

@@ -1,0 +1,19 @@
+### Payment settlement record associated with a transaction.
+class: PaymentRecord
+table: payment_records
+fields:
+  transactionId: int, relation(parent=transactions)
+  payerId: int, relation(parent=app_users)
+  payeeId: int, relation(parent=app_users)
+  amount: double
+  method: String, default='upi'
+  referenceNumber: String
+  status: String, default='pending'
+  paidAt: DateTime?
+  createdAt: DateTime
+indexes:
+  payment_tx_idx:
+    fields: transactionId
+  payment_ref_unique_idx:
+    fields: referenceNumber
+    unique: true

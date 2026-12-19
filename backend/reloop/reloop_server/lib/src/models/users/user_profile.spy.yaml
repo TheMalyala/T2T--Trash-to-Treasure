@@ -1,0 +1,24 @@
+### Extended profile metadata for a user.
+class: UserProfile
+table: user_profiles
+fields:
+  userId: int, relation(parent=app_users)
+  avatarUrl: String?
+  bio: String?
+  address: String?
+  city: String?
+  zone: String?
+  latitude: double?
+  longitude: double?
+  vehicleType: String?
+  acceptedMaterialsJson: String?
+  ratingAvg: double, default=5.0
+  completedPickups: int, default=0
+  etaMinutes: int, default=20
+  preferredLanguage: String, default='en'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  user_profile_user_unique_idx:
+    fields: userId
+    unique: true

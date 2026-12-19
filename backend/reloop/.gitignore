@@ -1,0 +1,30 @@
+
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+
+# Pubspec overrides
+pubspec_overrides.yaml
+
+# Agent configurations
+.dart_skills/
+.agents/
+.claude/
+.gemini/
+.cursor/
+.vscode/mcp.json
+.codex/
+.mcp.json
+
+# Serverpod Cloud CLI
+.scloud/
+
+# Node
+node_modules/
+dist/
+
+# Environment variables
+.env
+.env.*
+

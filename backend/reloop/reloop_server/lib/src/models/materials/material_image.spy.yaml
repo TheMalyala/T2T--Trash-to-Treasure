@@ -1,0 +1,14 @@
+### Uploaded or linked image associated with a material listing.
+class: MaterialImage
+table: material_images
+fields:
+  materialId: int, relation(parent=materials)
+  imageUrl: String
+  storagePath: String?
+  caption: String?
+  isPrimary: bool, default=false
+  sortOrder: int, default=0
+  createdAt: DateTime
+indexes:
+  material_image_material_idx:
+    fields: materialId

@@ -1,0 +1,26 @@
+### Unique QR-based batch tracking identity for chain-of-custody verification.
+class: QRTracking
+table: qr_trackings
+fields:
+  trackingId: String
+  qrPayload: String
+  batchId: int?, relation(parent=material_batches)
+  materialId: int?, relation(parent=materials)
+  collectionRequestId: int?, relation(parent=collection_requests)
+  currentOwnerId: int, relation(parent=app_users)
+  materialSlug: String
+  weightKg: double
+  origin: String
+  collectorName: String
+  destination: String
+  currentStep: int, default=0
+  co2SavedKg: double, default=0.0
+  status: String, default='active'
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  qr_tracking_id_unique_idx:
+    fields: trackingId
+    unique: true
+  qr_tracking_owner_idx:
+    fields: currentOwnerId

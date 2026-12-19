@@ -1,0 +1,24 @@
+### Enriched marketplace listing view matching the frontend schema.
+class: MarketplaceListingDto
+fields:
+  id: String
+  numericId: int
+  ownerId: int
+  title: String
+  material: String
+  seller: String
+  sellerRole: String
+  location: String
+  quantityKg: double
+  availableQuantityKg: double
+  pricePerKg: double
+  grade: String
+  verified: bool
+  postedAgo: String
+  description: String
+  type: String
+  co2OffsetKg: double
+  status: String
+  isIndustrialSurplus: bool
+  imageUrls: List<String>
+  createdAt: DateTime

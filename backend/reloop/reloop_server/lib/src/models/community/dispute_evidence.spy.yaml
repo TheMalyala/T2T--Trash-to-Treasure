@@ -1,0 +1,13 @@
+### Uploaded evidence attached to a dispute case.
+class: DisputeEvidence
+table: dispute_evidences
+fields:
+  disputeId: int, relation(parent=disputes)
+  submittedByUserId: int, relation(parent=app_users)
+  evidenceType: String
+  evidenceUrl: String
+  description: String?
+  createdAt: DateTime
+indexes:
+  dispute_evidence_dispute_idx:
+    fields: disputeId

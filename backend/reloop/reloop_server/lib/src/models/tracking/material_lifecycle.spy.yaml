@@ -1,0 +1,19 @@
+### Lifecycle stage record tracking a batch from source to remanufacture.
+class: MaterialLifecycle
+table: material_lifecycles
+fields:
+  qrTrackingId: int, relation(parent=qr_trackings)
+  stepNumber: int
+  stageKey: String
+  title: String
+  location: String
+  timestampLabel: String
+  note: String
+  isCompleted: bool, default=false
+  updatedByUserId: int?, relation(parent=app_users)
+  completedAt: DateTime?
+  createdAt: DateTime
+indexes:
+  material_lifecycle_qr_step_unique_idx:
+    fields: qrTrackingId, stepNumber
+    unique: true

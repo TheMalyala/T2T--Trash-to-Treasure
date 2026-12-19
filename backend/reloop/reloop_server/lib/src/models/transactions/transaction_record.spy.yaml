@@ -1,0 +1,27 @@
+### Financial transaction ledger record tying orders, buyers, and sellers.
+class: TransactionRecord
+table: transactions
+fields:
+  transactionCode: String
+  orderId: int?, relation(parent=orders)
+  collectionRequestId: int?, relation(parent=collection_requests)
+  buyerId: int, relation(parent=app_users)
+  sellerId: int, relation(parent=app_users)
+  materialId: int?, relation(parent=materials)
+  amount: double
+  currency: String, default='INR'
+  platformFee: double, default=0.0
+  status: String, default='initiated'
+  co2SavedKg: double, default=0.0
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  transaction_code_unique_idx:
+    fields: transactionCode
+    unique: true
+  transaction_buyer_idx:
+    fields: buyerId
+  transaction_seller_idx:
+    fields: sellerId
+  transaction_status_idx:
+    fields: status

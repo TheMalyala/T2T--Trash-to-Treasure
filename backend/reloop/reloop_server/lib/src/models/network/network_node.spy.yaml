@@ -1,0 +1,23 @@
+### Live aerial network map node persisted in PostgreSQL.
+class: NetworkNode
+table: network_nodes
+fields:
+  nodeKey: String
+  role: String
+  name: String
+  zone: String
+  coordX: double
+  coordY: double
+  accent: String
+  materialsJson: String
+  summary: String
+  capacityLabel: String
+  status: String
+  detailsJson: String
+  icon: String
+  isPrimary: bool, default=false
+  updatedAt: DateTime
+indexes:
+  network_node_key_unique_idx:
+    fields: nodeKey
+    unique: true

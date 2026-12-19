@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-reloop-green: #1db947;
+  --color-reloop-deep: #0b3b1e;
+  --color-reloop-amber: #f7c552;
+  --color-reloop-orange: #ff6a1a;
+  --color-reloop-red: #f2352c;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    background-color: #070b0d;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Radar pulse rings echoing the cinematic aerial reference */
+@keyframes radar-expand {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes node-breathe {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes dash-flow {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes shimmer-beam {
+  0% {
+    stroke-dashoffset: 420;
+  }
+  100% {
+    stroke-dashoffset: -420;
+  }
+}
+
+@keyframes track-dot {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+.radar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-expand 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.radar-ring-delay-1 {
+  animation-delay: 1.05s;
+}
+
+.radar-ring-delay-2 {
+  animation-delay: 2.1s;
+}
+
+.node-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-breathe 2.8s ease-in-out infinite;
+}
+
+.route-dash-flow {
+  animation: dash-flow 3.8s linear infinite;
+}
+
+.route-shimmer {
+  animation: shimmer-beam 4.5s linear infinite;
+}
+
+.trace-travel-dot {
+  animation: track-dot 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0a1012;
+}
+::-webkit-scrollbar-thumb {
+  background: #233338;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #355059;
+}

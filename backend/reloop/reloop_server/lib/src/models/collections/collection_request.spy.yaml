@@ -1,0 +1,29 @@
+### Doorstep or industrial scrap collection / pickup request.
+class: CollectionRequest
+table: collection_requests
+fields:
+  trackingId: String
+  requesterId: int, relation(parent=app_users)
+  materialId: int?, relation(parent=materials)
+  address: String
+  zone: String?
+  materialsJson: String
+  estimatedKg: double
+  actualCollectedKg: double, default=0.0
+  estimatedPayout: double
+  slot: String
+  status: String, default='pending'
+  statusStep: int, default=0
+  isPartialAllowed: bool, default=true
+  collectorName: String?
+  notes: String?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  collection_req_tracking_unique_idx:
+    fields: trackingId
+    unique: true
+  collection_req_requester_idx:
+    fields: requesterId
+  collection_req_status_idx:
+    fields: status

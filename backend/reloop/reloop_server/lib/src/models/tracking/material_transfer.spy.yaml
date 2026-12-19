@@ -1,0 +1,17 @@
+### Custody transfer event moving a tracked batch between parties.
+class: MaterialTransfer
+table: material_transfers
+fields:
+  qrTrackingId: int, relation(parent=qr_trackings)
+  fromUserId: int, relation(parent=app_users)
+  toUserId: int, relation(parent=app_users)
+  quantityKg: double
+  fromLocation: String
+  toLocation: String
+  transferType: String, default='pickup'
+  verified: bool, default=true
+  notes: String?
+  transferredAt: DateTime
+indexes:
+  material_transfer_qr_idx:
+    fields: qrTrackingId

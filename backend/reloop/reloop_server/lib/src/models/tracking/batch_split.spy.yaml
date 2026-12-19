@@ -1,0 +1,15 @@
+### Split event dividing a parent material batch into child sub-batches.
+class: BatchSplit
+table: batch_splits
+fields:
+  parentBatchId: int, relation(parent=material_batches)
+  childBatchId: int, relation(parent=material_batches)
+  splitWeightKg: double
+  reason: String
+  performedByUserId: int, relation(parent=app_users)
+  createdAt: DateTime
+indexes:
+  batch_split_parent_idx:
+    fields: parentBatchId
+  batch_split_child_idx:
+    fields: childBatchId
