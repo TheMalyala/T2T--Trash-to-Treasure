@@ -33,7 +33,7 @@ const btnPrimary =
 const btnGhost =
   'rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-white/80 hover:bg-white/10 disabled:opacity-50 cursor-pointer';
 const btnDanger =
-  'rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-1.5 text-[11px] font-extrabold text-red-200 hover:bg-red-500/20 disabled:opacity-50 cursor-pointer';
+  'rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/20 disabled:opacity-50 cursor-pointer';
 
 const MATERIAL_SLUGS: Array<{ slug: string; label: string }> = [
   { slug: 'carton waste', label: 'Wood / Carton' },
@@ -57,13 +57,13 @@ const statusTone = (status: string) => {
   if (['pending', 'assigned', 'accepted', 'in_transit', 'picked_up'].includes(s))
     return 'bg-amber-500/15 text-amber-300';
   if (['rejected', 'cancelled', 'suspended', 'rejected_listing'].includes(s))
-    return 'bg-red-500/15 text-red-300';
+    return 'bg-amber-500/15 text-amber-300';
   return 'bg-white/10 text-white/70';
 };
 
 const ErrLine: React.FC<{ msg: string | null }> = ({ msg }) =>
   msg ? (
-    <p className="mt-3 flex items-center gap-1.5 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-1.5 text-[11px] font-semibold text-red-200">
+    <p className="mt-3 flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200">
       <AlertCircle className="h-3.5 w-3.5 shrink-0" /> {msg}
     </p>
   ) : null;
@@ -1042,7 +1042,7 @@ export const CollectorToolsPanel: React.FC<{ onChanged?: () => void | Promise<vo
                 type="button"
                 disabled={busy != null}
                 onClick={() => void run(`da-${a.id}`, () => reloopApi.deleteCollectorServiceArea(Number(a.id)))}
-                className="text-red-300 hover:text-red-200 cursor-pointer"
+                className="text-amber-300 hover:text-amber-200 cursor-pointer"
               >
                 ×
               </button>

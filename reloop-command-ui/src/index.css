@@ -6,7 +6,7 @@
   --color-reloop-deep: #0b3b1e;
   --color-reloop-amber: #f7c552;
   --color-reloop-orange: #ff6a1a;
-  --color-reloop-red: #f2352c;
+  --color-reloop-red: #ff8c3a;
 }
 
 @layer base {
@@ -256,19 +256,17 @@ html.light .text-sky-300 {
   color: #0369a1;
 }
 html.light .text-amber-300,
-html.light .text-amber-200 {
-  color: #b45309;
+html.light .text-amber-200,
+html.light .text-amber-100 {
+  color: #92400e;
 }
 html.light .text-\[\#f7c552\] {
   color: #9a6700;
 }
 html.light .text-violet-300,
+html.light .text-violet-200,
 html.light .text-violet-100 {
-  color: #6d28d9;
-}
-html.light .text-red-300,
-html.light .text-red-200 {
-  color: #b91c1c;
+  color: #5b21b6;
 }
 html.light .text-lime-300 {
   color: #3f6212;
@@ -284,7 +282,7 @@ html.light .text-slate-200 {
 /* Keep solid green / orange accent buttons crisp white text in light mode */
 html.light .bg-\[\#1db947\],
 html.light .bg-\[\#ff6a1a\],
-html.light .bg-red-500 {
+html.light .bg-amber-500 {
   color: #ffffff !important;
 }
 

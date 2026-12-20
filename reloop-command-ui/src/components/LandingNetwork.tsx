@@ -21,10 +21,10 @@ import {
 import type { AppTab, MaterialCategory, NetworkNode, NetworkRoute, NodeRole } from '../types';
 
 const ROTATING_WASTE_WORDS: { text: string; color: string; gradient: string }[] = [
-  { text: 'waste', color: '#f7c552', gradient: 'linear-gradient(90deg, #f7c552 0%, #ff8c3a 52%, #f2352c 100%)' },
+  { text: 'waste', color: '#f7c552', gradient: 'linear-gradient(90deg, #f7c552 0%, #ff8c3a 52%, #ff8c3a 100%)' },
   { text: 'paper waste', color: '#fde68a', gradient: 'linear-gradient(90deg, #fde68a 0%, #f7c552 50%, #fb923c 100%)' },
-  { text: 'e-waste', color: '#ff8a65', gradient: 'linear-gradient(90deg, #ff8a65 0%, #ff4d2e 52%, #f2352c 100%)' },
-  { text: 'plastic waste', color: '#ffb347', gradient: 'linear-gradient(90deg, #ffb347 0%, #ff6a1a 52%, #ef4444 100%)' },
+  { text: 'e-waste', color: '#ff8a65', gradient: 'linear-gradient(90deg, #ff8a65 0%, #ff4d2e 52%, #ff8c3a 100%)' },
+  { text: 'plastic waste', color: '#ffb347', gradient: 'linear-gradient(90deg, #ffb347 0%, #ff6a1a 52%, #f59e0b 100%)' },
   { text: 'carton waste', color: '#facc15', gradient: 'linear-gradient(90deg, #facc15 0%, #f59e0b 52%, #ff6a1a 100%)' },
   { text: 'metal scrap', color: '#6ee7b7', gradient: 'linear-gradient(90deg, #6ee7b7 0%, #1db947 52%, #34d399 100%)' },
   { text: 'glass waste', color: '#7dd3fc', gradient: 'linear-gradient(90deg, #7dd3fc 0%, #38bdf8 52%, #22d3ee 100%)' },
@@ -50,7 +50,7 @@ const ROLE_META: Record<
   },
   consumer: {
     label: 'Consumer',
-    color: '#f2352c',
+    color: '#ff8c3a',
     bg: 'rgba(242, 53, 44, 0.18)',
     ring: 'rgba(242, 53, 44, 0.58)',
     desc: 'Recycling demand',
@@ -272,7 +272,7 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
               <stop offset="0%" stopColor="#f7c552" />
               <stop offset="38%" stopColor="#ff6a1a" />
               <stop offset="78%" stopColor="#ff3b22" />
-              <stop offset="100%" stopColor="#f2352c" />
+              <stop offset="100%" stopColor="#ff8c3a" />
             </linearGradient>
 
             <linearGradient id="beam-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -301,9 +301,9 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
             </radialGradient>
 
             <radialGradient id="red-aura" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#f2352c" stopOpacity="0.82" />
-              <stop offset="50%" stopColor="#f2352c" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#f2352c" stopOpacity="0" />
+              <stop offset="0%" stopColor="#ff8c3a" stopOpacity="0.82" />
+              <stop offset="50%" stopColor="#ff8c3a" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#ff8c3a" stopOpacity="0" />
             </radialGradient>
 
             <radialGradient id="green-aura" cx="50%" cy="50%" r="50%">
@@ -520,7 +520,7 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
                   ? '#ff6a1a'
                   : accent === 'green'
                     ? '#1db947'
-                    : '#f2352c';
+                    : '#ff8c3a';
 
             const auraUrl =
               accent === 'amber'
@@ -871,7 +871,7 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
                 onClick={() => handleMaterialSelect(f.key)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   active
-                    ? 'bg-gradient-to-r from-[#f7c552] via-[#ff6a1a] to-[#f2352c] text-[#090b0c] shadow-[0_0_18px_rgba(255,106,26,0.45)]'
+                    ? 'bg-gradient-to-r from-[#f7c552] via-[#ff6a1a] to-[#ff8c3a] text-[#090b0c] shadow-[0_0_18px_rgba(255,106,26,0.45)]'
                     : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`}
               >

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { WASTE_CATEGORY_META } from '../data/reloopData';
 import { reloopApi, type AiOpsBriefingDto, type AuthRoleAssignmentDto } from '../services/api';
+import { useUiPreferences } from '../i18n';
 import type {
   AccountRole,
   AdminInviteResult,
@@ -93,7 +94,7 @@ const statusColor = (status: string) => {
   )
     return 'bg-amber-500/15 text-amber-300';
   if (['rejected', 'cancelled', 'suspended', 'archived', 'failed'].includes(s))
-    return 'bg-red-500/15 text-red-300';
+    return 'bg-amber-500/15 text-amber-300';
   return 'bg-white/10 text-white/70';
 };
 
@@ -516,7 +517,7 @@ const RoleApplicationDetailPanel: React.FC<{
             placeholder="Reason (required to reject or suspend)…"
             className={`mt-2 ${INPUT}`}
           />
-          {localError && <p className="mt-1 text-[11px] font-bold text-red-300">{localError}</p>}
+          {localError && <p className="mt-1 text-[11px] font-bold text-amber-300">{localError}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
@@ -535,7 +536,7 @@ const RoleApplicationDetailPanel: React.FC<{
               type="button"
               disabled={busy || app.status === 'rejected'}
               onClick={() => trigger('rejected')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-[11px] font-extrabold text-red-200 hover:bg-red-500/15 disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/15 disabled:opacity-40 cursor-pointer"
             >
               <XCircle className="h-3.5 w-3.5" /> Reject
             </button>
@@ -717,7 +718,7 @@ const OrganisationDetailPanel: React.FC<{
           placeholder="Reason (required to reject or suspend)…"
           className={`mt-2 ${INPUT}`}
         />
-        {localError && <p className="mt-1 text-[11px] font-bold text-red-300">{localError}</p>}
+        {localError && <p className="mt-1 text-[11px] font-bold text-amber-300">{localError}</p>}
         <div className="mt-2 flex flex-wrap gap-2">
           <button
             type="button"
@@ -731,7 +732,7 @@ const OrganisationDetailPanel: React.FC<{
             type="button"
             disabled={busy || org.verificationStatus === 'rejected'}
             onClick={() => trigger('rejected')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-[11px] font-extrabold text-red-200 hover:bg-red-500/15 disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/15 disabled:opacity-40 cursor-pointer"
           >
             <XCircle className="h-3.5 w-3.5" /> Reject
           </button>
@@ -871,6 +872,7 @@ const textListSummary = (value: unknown): string => strList(value).slice(0, 3).j
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRole }) => {
   const [roles, setRoles] = useState<AuthRoleAssignmentDto[]>([]);
+  const { lang } = useUiPreferences();
   const [overview, setOverview] = useState<AdminOverviewDto | null>(null);
   const [aiBriefing, setAiBriefing] = useState<AiOpsBriefingDto | null>(null);
   const [aiBriefBusy, setAiBriefBusy] = useState(false);
@@ -1101,7 +1103,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRo
       </div>
 
       {error && (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-200">
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-200">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
         </div>
       )}
@@ -1135,7 +1137,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRo
                     onClick={async () => {
                       setAiBriefBusy(true);
                       try {
-                        setAiBriefing(await reloopApi.getAiOpsBriefing());
+                        setAiBriefing(await reloopApi.getAiOpsBriefing(lang));
                       } finally {
                         setAiBriefBusy(false);
                       }
@@ -1192,7 +1194,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRo
                       label="Total consumers"
                       value={overview.totalConsumers}
                       icon={ShoppingBag}
-                      accent="text-[#f2352c]"
+                      accent="text-[#ff8c3a]"
                     />
                     <StatCard
                       label="Total collectors"
@@ -1216,7 +1218,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRo
                       label="Rejected applications"
                       value={overview.rejectedApplications}
                       icon={XCircle}
-                      accent="text-red-300"
+                      accent="text-amber-300"
                     />
                     <StatCard
                       label="Pending logistics organisations"
@@ -1249,7 +1251,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRo
                       label="Suspended collectors"
                       value={overview.suspendedCollectors}
                       icon={AlertCircle}
-                      accent="text-red-300"
+                      accent="text-amber-300"
                     />
                     <StatCard
                       label="Approved logistics organisations"
@@ -1516,7 +1518,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRo
           {tab === 'consumers' && (
             <div className={CARD}>
               <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
-                <ShoppingBag className="h-4 w-4 text-[#f2352c]" /> Consumers ({consumerApps.length})
+                <ShoppingBag className="h-4 w-4 text-[#ff8c3a]" /> Consumers ({consumerApps.length})
               </h2>
               {consumerApps.length === 0 ? (
                 <p className="mt-3 text-xs text-white/50">No consumer accounts found.</p>
@@ -1649,7 +1651,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRo
                             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-extrabold disabled:opacity-50 cursor-pointer ${
                               archived
                                 ? 'border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/15'
-                                : 'border-red-400/40 text-red-200 hover:bg-red-500/15'
+                                : 'border-amber-400/40 text-amber-200 hover:bg-amber-500/15'
                             }`}
                           >
                             {archived ? (

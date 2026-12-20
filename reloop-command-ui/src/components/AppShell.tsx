@@ -45,6 +45,7 @@ import { ScrapCollectionView } from './ScrapCollectionView';
 import { TraceabilityView } from './TraceabilityView';
 import { QrAiView } from './QrAiView';
 import { AiWasteLabView } from './AiWasteLabView';
+import { AiCopilotWidget } from './AiCopilotWidget';
 import {
   ConstructionView,
   ExploreHeatmapView,
@@ -115,7 +116,7 @@ const ALL_ROLES: AccountRole[] = ['producer', 'consumer', 'collector', 'admin'];
 
 const ROLE_DOT_COLORS: Record<string, string> = {
   producer: '#f7c552',
-  consumer: '#f2352c',
+  consumer: '#ff8c3a',
   collector: '#ff6a1a',
   admin: '#a78bfa',
 };
@@ -524,7 +525,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                           setUserMenuOpen(false);
                           onLogout();
                         }}
-                        className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-red-300 transition hover:bg-red-500/10 cursor-pointer"
+                        className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/10 cursor-pointer"
                       >
                         <LogOut className="h-4 w-4" />
                         {t('Sign Out')}
@@ -682,6 +683,11 @@ export const AppShell: React.FC<AppShellProps> = ({
             ))}
         </main>
       </div>
+      <AiCopilotWidget
+        activeTab={activeTab}
+        activeRole={activeRole}
+        onNavigate={handleTabChange}
+      />
     </div>
   );
 };

@@ -41,11 +41,11 @@ const BIN_STYLE: Record<string, { bg: string; border: string; text: string; dot:
     label: 'GREEN BIN · WET / ORGANIC',
   },
   Red: {
-    bg: 'bg-red-500/15',
-    border: 'border-red-400/45',
-    text: 'text-red-300',
-    dot: 'bg-red-500',
-    label: 'RED BIN · HAZARDOUS / SPECIALIST',
+    bg: 'bg-amber-500/15',
+    border: 'border-amber-400/45',
+    text: 'text-amber-300',
+    dot: 'bg-amber-500',
+    label: 'SPECIALIST BIN · CONTROLLED / E-WASTE',
   },
   Black: {
     bg: 'bg-slate-500/20',
@@ -127,7 +127,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
               </span>
             )}
             {result.safetyOverride && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-extrabold text-red-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
                 <ShieldAlert className="h-3 w-3" /> Safety Override
               </span>
             )}
@@ -145,7 +145,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
           <span
             className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${
               isSpecialist
-                ? 'bg-red-500/20 text-red-300 border border-red-400/35'
+                ? 'bg-amber-500/20 text-amber-300 border border-amber-400/35'
                 : isHold
                   ? 'bg-amber-500/20 text-amber-200 border border-amber-400/35'
                   : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
@@ -224,7 +224,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
                     </span>
                     <div className="flex items-center gap-1.5">
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${ib.bg} ${ib.text}`}>
-                        {it.binColor} Bin · {it.action}
+                        {it.binColor === 'Red' ? 'Specialist' : it.binColor} Bin · {it.action}
                       </span>
                       <span className="font-mono font-bold text-white/80">{it.sharePct}%</span>
                     </div>
@@ -265,11 +265,11 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
             </ul>
           </div>
           <div className="rounded-xl border border-white/10 bg-black/25 p-3">
-            <p className="text-[10px] font-extrabold tracking-wider text-red-300 uppercase">Safety &amp; PPE Notes</p>
+            <p className="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">Safety &amp; PPE Notes</p>
             <ul className="mt-1.5 space-y-1 text-[11px] text-white/75">
               {(seg.safetyWarnings || []).map((s, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-red-400" />
+                  <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
                   <span>{s}</span>
                 </li>
               ))}
@@ -316,7 +316,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
                   const pct = Math.min(100, Math.abs(f.impact));
                   const barColor =
                     f.direction === 'override'
-                      ? 'bg-red-500'
+                      ? 'bg-amber-500'
                       : f.direction === 'opposes' || f.impact < 0
                         ? 'bg-amber-400'
                         : 'bg-emerald-400';
@@ -345,7 +345,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
                     <span
                       className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${
                         st.status === 'alert'
-                          ? 'bg-red-500'
+                          ? 'bg-amber-500'
                           : st.status === 'warn'
                             ? 'bg-amber-400'
                             : 'bg-emerald-400'
@@ -455,7 +455,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
                 type="button"
                 disabled={savingFb}
                 onClick={() => void submitFeedback('escalated')}
-                className="inline-flex items-center gap-1 rounded-lg border border-red-400/35 bg-red-500/15 px-3 py-1.5 font-bold text-red-200 hover:bg-red-500/25 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-500/15 px-3 py-1.5 font-bold text-amber-200 hover:bg-amber-500/25 cursor-pointer"
               >
                 <ShieldAlert className="h-3 w-3" /> Escalate
               </button>
@@ -468,7 +468,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
             <button
               type="button"
               onClick={onCreateReferral}
-              className="rounded-lg bg-red-500/25 px-3 py-1.5 font-extrabold text-red-100 hover:bg-red-500/35 cursor-pointer"
+              className="rounded-lg bg-amber-500/25 px-3 py-1.5 font-extrabold text-amber-100 hover:bg-amber-500/35 cursor-pointer"
             >
               Route to Municipal Specialist
             </button>

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { SECTION_META, WASTE_CATEGORIES, WASTE_CATEGORY_META } from '../data/reloopData';
 import { reloopApi, type AiRecommendationDto } from '../services/api';
+import { useUiPreferences } from '../i18n';
 import type { MarketplaceListing, MaterialCategory, WasteSection } from '../types';
 import { LocationPicker, type SelectedLocation } from './LocationPicker';
 
@@ -53,6 +54,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
   onRequireAuth,
   onSaved,
 }) => {
+  const { lang } = useUiPreferences();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [section, setSection] = useState<WasteSection>(defaultSection);
@@ -185,6 +187,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
         condition: condition.trim() || 'sorted',
         quantityKg: Number(qty) || 100,
         domain: 'listing',
+        language: lang,
       });
       setAiResult(res);
       setAppliedAi(false);
@@ -344,7 +347,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
             </div>
 
             {error && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-200">
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -401,7 +404,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
                     Analyse
                   </button>
                 </div>
-                {aiError && <p className="mt-2 text-[11px] text-red-300">{aiError}</p>}
+                {aiError && <p className="mt-2 text-[11px] text-amber-300">{aiError}</p>}
                 {aiResult && (
                   <div className="mt-3 rounded-lg border border-white/10 bg-black/30 p-3 text-[11px]">
                     <div className="flex flex-wrap items-center gap-2">
@@ -527,7 +530,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
                       <button
                         type="button"
                         onClick={() => removeStagedImage(idx)}
-                        className="absolute -top-1.5 -right-1.5 rounded-full bg-black/80 p-1 text-white hover:text-red-300 cursor-pointer"
+                        className="absolute -top-1.5 -right-1.5 rounded-full bg-black/80 p-1 text-white hover:text-amber-300 cursor-pointer"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -548,7 +551,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
                   )}
                 </div>
                 {imageError && (
-                  <p className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-red-300">
+                  <p className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-amber-300">
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                     {imageError}
                   </p>

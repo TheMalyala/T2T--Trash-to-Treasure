@@ -163,7 +163,7 @@ const FEATURE_GROUPS: Array<{
         desc: 'Hazardous specialist-only referrals (no public trade), municipal ticket tracking, and two-step closure evidence.',
         badge: 'Policy',
         icon: TriangleAlert,
-        accent: 'text-red-300 bg-red-500/15 border-red-400/30',
+        accent: 'text-amber-300 bg-amber-500/15 border-amber-400/30',
       },
       {
         tab: 'console',

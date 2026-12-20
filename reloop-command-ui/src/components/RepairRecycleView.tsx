@@ -112,14 +112,14 @@ export const RepairRecycleView: React.FC<RepairRecycleViewProps> = ({
                 <div
                   key={a.id}
                   className={`rounded-xl border p-4 ${
-                    overdue ? 'border-red-400/40 bg-red-500/[0.08]' : 'border-white/10 bg-black/30'
+                    overdue ? 'border-amber-400/40 bg-amber-500/[0.08]' : 'border-white/10 bg-black/30'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono font-extrabold text-[#f7c552]">{a.serial}</span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                        overdue ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/15 text-emerald-300'
+                        overdue ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'
                       }`}
                     >
                       {overdue ? <AlertTriangle className="h-3 w-3" /> : <CheckCircle2 className="h-3 w-3" />}

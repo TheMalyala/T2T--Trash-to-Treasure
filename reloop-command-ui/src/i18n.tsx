@@ -30,6 +30,8 @@ const DICT: Record<string, [string, string]> = {
   'Bargaining & Plans': ['ధరలు & ప్రణాళికలు', 'मोलभाव और योजनाएँ'],
   'Rental & Repair': ['అద్దె & మరమ్మతు', 'किराया और मरम्मत'],
   'QR & AI Scan': ['QR & AI స్కాన్', 'QR और AI स्कैन'],
+  'AI Waste Lab & XAI': ['AI వ్యర్థ ల్యాబ్ & XAI', 'AI कचरा लैब और XAI'],
+  'Ask T2T AI': ['T2T AI ని అడగండి', 'T2T AI से पूछें'],
   'Live Tracking': ['ప్రత్యక్ష ట్రాకింగ్', 'लाइव ट्रैकिंग'],
   'Scrap Collection': ['స్క్రాప్ సేకరణ', 'कबाड़ संग्रह'],
   'Bio Waste': ['జీవ వ్యర్థాలు', 'जैविक कचरा'],

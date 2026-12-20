@@ -19,6 +19,7 @@ import {
 } from '../services/api';
 import { photo as stripAndHashPhoto } from '../pilot/photo';
 import { ExplainableAiPanel } from './ExplainableAiPanel';
+import { useUiPreferences } from '../i18n';
 import type { AppTab } from '../types';
 
 interface AiWasteLabViewProps {
@@ -37,11 +38,12 @@ const PRESETS = [
 const BIN_GUIDE = [
   { color: 'Blue Bin', title: 'Dry Recyclables', items: 'Clean paper, cartons, HDPE/PET plastics, metals, clear glass', accent: 'border-sky-400/35 bg-sky-500/10 text-sky-300' },
   { color: 'Green Bin', title: 'Wet / Biodegradable', items: 'Uncooked vegetable peels, coffee grounds, food & garden waste', accent: 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300' },
-  { color: 'Red Bin', title: 'Hazardous / E-Waste', items: 'Batteries, electronics, solvents, biomedical, asbestos — Form 1 only', accent: 'border-red-400/40 bg-red-500/10 text-red-300' },
+  { color: 'Specialist Bin', title: 'Controlled / E-Waste', items: 'Batteries, electronics, solvents, biomedical, asbestos — Form 1 only', accent: 'border-amber-400/40 bg-amber-500/10 text-amber-300' },
   { color: 'Black Bin', title: 'Residual / Quarantine', items: 'Multi-layer pouches, contaminated pulp, mixed unsegregated piles', accent: 'border-slate-400/35 bg-slate-500/15 text-slate-200' },
 ];
 
 export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) => {
+  const { lang } = useUiPreferences();
   const [text, setText] = useState('');
   const [qtyKg, setQtyKg] = useState(120);
   const [grade, setGrade] = useState<'Grade A' | 'Grade B' | 'Baled' | 'Sorted'>('Sorted');
@@ -104,6 +106,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
         quantityKg: qtyKg,
         grade,
         domain: 'segregation',
+        language: lang,
       });
       setActiveResult(res);
       await refreshData();
@@ -255,7 +258,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
               <span className="text-[11px] text-white/45">JPEG / PNG / WebP ≤ 5 MB · EXIF stripped · SHA-256 verified</span>
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className="hidden" />
             </label>
-            {photoErr && <p className="mt-2 text-center text-red-300">{photoErr}</p>}
+            {photoErr && <p className="mt-2 text-center text-amber-300">{photoErr}</p>}
             {photoPreview && (
               <div className="mt-3 flex items-center gap-3 rounded-lg border border-white/10 bg-black/40 p-2.5">
                 <img src={photoPreview} alt="Waste upload" className="h-16 w-16 rounded-lg object-cover" />
@@ -263,7 +266,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
                   <p className="font-bold text-emerald-300">EXIF Stripped · Ready for Vision</p>
                   <p className="truncate font-mono text-white/50">{photoDigest}</p>
                   {dupPhoto ? (
-                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-0.5 font-bold text-red-300">
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 font-bold text-amber-300">
                       <ShieldAlert className="h-3 w-3" /> Duplicate photo digest
                     </p>
                   ) : (
@@ -415,13 +418,13 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         row.policyStatus === 'Route to specialist'
-                          ? 'bg-red-500/20 text-red-300'
+                          ? 'bg-amber-500/20 text-amber-300'
                           : row.policyStatus === 'Hold'
                             ? 'bg-amber-500/20 text-amber-200'
                             : 'bg-emerald-500/15 text-emerald-300'
                       }`}
                     >
-                      {row.segregation?.binColor ? `${row.segregation.binColor} · ` : ''}{row.policyStatus}
+                      {row.segregation?.binColor ? `${row.segregation.binColor === 'Red' ? 'Specialist' : row.segregation.binColor} · ` : ''}{row.policyStatus}
                     </span>
                   </td>
                   <td className="pr-3 font-mono text-white/80">{Math.round(row.confidence * 100)}%</td>

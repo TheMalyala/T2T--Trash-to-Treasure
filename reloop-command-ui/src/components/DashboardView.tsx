@@ -51,7 +51,7 @@ const statusColor = (status: string) => {
   if (['pending', 'confirmed', 'assigned', 'in_progress', 'in_transit', 'picked_up'].includes(s))
     return 'bg-amber-500/15 text-amber-300';
   if (['rejected', 'cancelled', 'suspended', 'archived', 'rejected_listing'].includes(s))
-    return 'bg-red-500/15 text-red-300';
+    return 'bg-amber-500/15 text-amber-300';
   return 'bg-white/10 text-white/70';
 };
 
@@ -304,7 +304,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                   ? 'bg-emerald-500/15 text-emerald-300'
                   : r.status === 'pending'
                     ? 'bg-amber-500/15 text-amber-300'
-                    : 'bg-red-500/15 text-red-300'
+                    : 'bg-amber-500/15 text-amber-300'
               }`}
             >
               {r.role}
@@ -347,7 +347,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
       </div>
 
       {error && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-xs font-semibold text-red-200">
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-200">
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
@@ -492,7 +492,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                                     'Offer rejected.',
                                   )
                                 }
-                                className="rounded-lg border border-red-400/40 bg-red-500/10 px-3.5 py-2 text-[11px] font-extrabold text-red-200 hover:bg-red-500/20 disabled:opacity-50 cursor-pointer"
+                                className="rounded-lg border border-amber-400/40 bg-amber-500/10 px-3.5 py-2 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/20 disabled:opacity-50 cursor-pointer"
                               >
                                 Reject
                               </button>
@@ -586,7 +586,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                                   'Listing deleted.',
                                 )
                               }
-                              className="inline-flex items-center gap-1 rounded-md bg-red-500/15 px-2 py-1 text-[10px] font-bold text-red-200 hover:bg-red-500/25 disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50 cursor-pointer"
                             >
                               <Trash2 className="h-3 w-3" /> Delete
                             </button>
@@ -663,7 +663,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                                     'Order cancelled.',
                                   )
                                 }
-                                className="rounded-lg border border-red-400/40 px-3 py-1.5 text-[11px] font-extrabold text-red-200 hover:bg-red-500/15 disabled:opacity-50 cursor-pointer"
+                                className="rounded-lg border border-amber-400/40 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -905,7 +905,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                                 'Order cancelled.',
                               )
                             }
-                            className="rounded-lg border border-red-400/40 px-3 py-1.5 text-[11px] font-extrabold text-red-200 hover:bg-red-500/15 disabled:opacity-50 cursor-pointer"
+                            className="rounded-lg border border-amber-400/40 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer"
                           >
                             Cancel Order
                           </button>
@@ -918,7 +918,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
 
               <div className="rounded-2xl border border-white/10 bg-[#0d1417]/90 p-5">
                 <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
-                  <Heart className="h-4 w-4 text-red-400" /> Favourites
+                  <Heart className="h-4 w-4 text-amber-400" /> Favourites
                 </h2>
                 {favourites.length === 0 ? (
                   <p className="mt-3 text-xs text-white/50">No favourite listings yet.</p>
@@ -947,7 +947,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                               'Removed from favourites.',
                             )
                           }
-                          className="mt-2 rounded-md bg-red-500/15 px-2.5 py-1 text-[10px] font-bold text-red-200 hover:bg-red-500/25 disabled:opacity-50 cursor-pointer"
+                          className="mt-2 rounded-md bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50 cursor-pointer"
                         >
                           Remove
                         </button>
@@ -1238,7 +1238,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                                           'Pickup cancelled.',
                                         )
                                       }
-                                      className="rounded-lg border border-red-400/40 px-3 py-1.5 text-[11px] font-extrabold text-red-200 hover:bg-red-500/15 disabled:opacity-50 cursor-pointer"
+                                      className="rounded-lg border border-amber-400/40 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer"
                                     >
                                       Cancel
                                     </button>
@@ -1268,7 +1268,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                                           'Pickup cancelled.',
                                         )
                                       }
-                                      className="rounded-lg border border-red-400/40 px-3 py-1.5 text-[11px] font-extrabold text-red-200 hover:bg-red-500/15 disabled:opacity-50 cursor-pointer"
+                                      className="rounded-lg border border-amber-400/40 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer"
                                     >
                                       Cancel
                                     </button>
@@ -1298,7 +1298,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, activeRole, 
                                           'Pickup cancelled.',
                                         )
                                       }
-                                      className="rounded-lg border border-red-400/40 px-3 py-1.5 text-[11px] font-extrabold text-red-200 hover:bg-red-500/15 disabled:opacity-50 cursor-pointer"
+                                      className="rounded-lg border border-amber-400/40 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer"
                                     >
                                       Cancel
                                     </button>

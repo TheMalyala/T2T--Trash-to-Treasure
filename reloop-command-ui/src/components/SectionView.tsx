@@ -20,6 +20,7 @@ import {
 import { SECTION_META, WASTE_CATEGORIES, WASTE_CATEGORY_META } from '../data/reloopData';
 import { reloopApi, type AiRecommendationDto } from '../services/api';
 import { ExplainableAiPanel } from './ExplainableAiPanel';
+import { useUiPreferences } from '../i18n';
 import type {
   MarketplaceListing,
   MaterialCategory,
@@ -74,6 +75,7 @@ export const SectionView: React.FC<SectionViewProps> = ({
   compact = false,
 }) => {
   const meta = SECTION_META[section];
+  const { lang } = useUiPreferences();
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -364,8 +366,8 @@ export const SectionView: React.FC<SectionViewProps> = ({
       </div>
 
       {(error || actionError) && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-xs font-semibold text-red-200">
-          <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-200">
+          <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
           <span>{actionError ?? error}</span>
         </div>
       )}
@@ -432,10 +434,10 @@ export const SectionView: React.FC<SectionViewProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleFavourite(item)}
-                    className="rounded-full p-1.5 text-white/50 transition hover:bg-white/10 hover:text-red-300 cursor-pointer"
+                    className="rounded-full p-1.5 text-white/50 transition hover:bg-white/10 hover:text-amber-300 cursor-pointer"
                     title={isFav ? 'Remove from favourites' : 'Add to favourites'}
                   >
-                    <Heart className={`h-4 w-4 ${isFav ? 'fill-red-400 text-red-400' : ''}`} />
+                    <Heart className={`h-4 w-4 ${isFav ? 'fill-amber-400 text-amber-400' : ''}`} />
                   </button>
                 </div>
 
@@ -580,6 +582,7 @@ export const SectionView: React.FC<SectionViewProps> = ({
                         grade: selected.grade || 'Sorted',
                         domain: 'listing',
                         referenceId: selected.id,
+                        language: lang,
                       });
                       setListingAi(res);
                     } finally {
@@ -729,7 +732,7 @@ export const SectionView: React.FC<SectionViewProps> = ({
                     />
                   </div>
                   {actionError && (
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-red-300">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
                       <AlertCircle className="h-3.5 w-3.5" /> {actionError}
                     </p>
                   )}

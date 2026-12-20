@@ -18,6 +18,7 @@ import {
 import { reloopApi, type AiPriceEstimateDto, type AiRecommendationDto } from '../services/api';
 import { photo as stripAndHashPhoto } from '../pilot/photo';
 import { ExplainableAiPanel } from './ExplainableAiPanel';
+import { useUiPreferences } from '../i18n';
 import type { AppTab } from '../types';
 
 interface QrAiViewProps {
@@ -25,6 +26,7 @@ interface QrAiViewProps {
 }
 
 export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
+  const { lang } = useUiPreferences();
   // === AI Waste Screening State ===
   const [itemText, setItemText] = useState('');
   const [grade, setGrade] = useState<'Grade A' | 'Grade B' | 'Baled' | 'Sorted'>('Sorted');
@@ -170,6 +172,7 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
         quantityKg: qtyKg,
         grade,
         domain: 'qr_ai',
+        language: lang,
       });
       setAiResult(rec);
       const price = await reloopApi.estimatePrice({
@@ -323,7 +326,7 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoUpload} className="hidden" />
               </label>
               {photoError && (
-                <p className="mt-2 text-xs font-semibold text-red-300">{photoError}</p>
+                <p className="mt-2 text-xs font-semibold text-amber-300">{photoError}</p>
               )}
               {photoPreview && (
                 <div className="mt-3 flex items-start gap-3">
@@ -332,7 +335,7 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
                     <p className="font-bold text-emerald-300">EXIF stripped · Canvas re-encoded</p>
                     <p className="mt-0.5 truncate font-mono text-white/55">SHA-256: {photoDigest}</p>
                     {duplicatePhoto ? (
-                      <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-0.5 font-bold text-red-300">
+                      <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 font-bold text-amber-300">
                         <ShieldAlert className="h-3 w-3" /> Duplicate SHA-256 detected
                       </p>
                     ) : (
@@ -357,7 +360,7 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setItemText('lithium battery pack')}
-                className="rounded-xl border border-red-400/35 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-200 hover:bg-red-500/20 cursor-pointer"
+                className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20 cursor-pointer"
               >
                 Test Hazard
               </button>
@@ -412,7 +415,7 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
             </div>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-xs font-extrabold ${
-                expired ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/15 text-emerald-300'
+                expired ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'
               }`}
             >
               <Clock className="h-3.5 w-3.5" /> {expired ? 'EXPIRED' : `${remainingSec}s`}
@@ -522,7 +525,7 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
                 className={`mt-3 flex items-center gap-2 rounded-lg px-3 py-2 font-semibold ${
                   qrMessage.kind === 'ok'
                     ? 'border border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
-                    : 'border border-red-400/30 bg-red-500/10 text-red-200'
+                    : 'border border-amber-400/30 bg-amber-500/10 text-amber-200'
                 }`}
               >
                 {qrMessage.kind === 'ok' ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />}

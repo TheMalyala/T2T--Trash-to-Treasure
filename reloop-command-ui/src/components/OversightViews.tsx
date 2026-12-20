@@ -24,6 +24,7 @@ import {
   type EvidenceEventDto,
 } from '../services/api';
 import { ExplainableAiPanel } from './ExplainableAiPanel';
+import { useUiPreferences } from '../i18n';
 import { InspectionPanel, MunicipalReferralsPanel, AdminWorkflowPanel } from './WorkflowPanels';
 import { gate } from '../pilot/policy';
 import { entries, totals, verify } from '../pilot/finance';
@@ -44,6 +45,7 @@ const csvSafe = (v: unknown) => {
  * 1. Quality Assessment & Disputes (Scale + Uncertainty + InspectionPanel)
  * ===================================================================== */
 export const QualityAssessmentView: React.FC = () => {
+  const { lang } = useUiPreferences();
   const [pickups, setPickups] = useState<PickupRequest[]>([]);
   const [grossKg, setGrossKg] = useState(242);
   const [tareKg, setTareKg] = useState(12);
@@ -71,6 +73,7 @@ export const QualityAssessmentView: React.FC = () => {
         notes: qualityNotes,
         photo: preview || undefined,
         imageDigest: digest || undefined,
+        language: lang,
       });
       setAiQuality(res);
     } finally {
@@ -124,7 +127,7 @@ export const QualityAssessmentView: React.FC = () => {
               gateDecision === 'Pass'
                 ? 'bg-emerald-500/20 text-emerald-300'
                 : gateDecision === 'Fail'
-                  ? 'bg-red-500/20 text-red-300'
+                  ? 'bg-amber-500/20 text-amber-300'
                   : 'bg-amber-500/20 text-amber-300'
             }`}
           >
@@ -182,7 +185,7 @@ export const QualityAssessmentView: React.FC = () => {
               setImpurityBp(610);
               setUncertaintyBp(40);
             }}
-            className="rounded-lg bg-red-500/20 px-3 py-1.5 font-bold text-red-200 cursor-pointer"
+            className="rounded-lg bg-amber-500/20 px-3 py-1.5 font-bold text-amber-200 cursor-pointer"
           >
             Test 610 ± 40 bp (Fail)
           </button>
@@ -231,7 +234,7 @@ export const QualityAssessmentView: React.FC = () => {
           </button>
         </div>
 
-        {photoErr && <p className="mt-2 text-red-300">{photoErr}</p>}
+        {photoErr && <p className="mt-2 text-amber-300">{photoErr}</p>}
         {preview && (
           <div className="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-black/30 p-3">
             <img src={preview} alt="Quality evidence" className="h-14 w-14 rounded-lg object-cover" />
@@ -433,7 +436,7 @@ export const SecurityConsoleView: React.FC = () => {
               className={`rounded-full px-3 py-1.5 cursor-pointer ${
                 cyberState === s
                   ? s === 'FROZEN_PENDING_REVIEW'
-                    ? 'bg-red-500 text-white'
+                    ? 'bg-amber-500 text-white'
                     : s === 'ELEVATED_WATCH'
                       ? 'bg-amber-500 text-[#07110b]'
                       : 'bg-[#1db947] text-white'
@@ -543,6 +546,7 @@ export const SecurityConsoleView: React.FC = () => {
  * 4. Stats & Ratings (Wilson bounds + AI calibration + Mass reconciliation)
  * ===================================================================== */
 export const AnalyticsView: React.FC = () => {
+  const { lang } = useUiPreferences();
   const [summary, setSummary] = useState<{
     listings: { cnt: number; kg: number; co2: number };
     orders: { cnt: number; kg: number; val: number };
@@ -565,7 +569,7 @@ export const AnalyticsView: React.FC = () => {
   const runBriefing = async () => {
     setBriefBusy(true);
     try {
-      setBriefing(await reloopApi.getAiOpsBriefing());
+      setBriefing(await reloopApi.getAiOpsBriefing(lang));
     } finally {
       setBriefBusy(false);
     }
@@ -616,7 +620,7 @@ export const AnalyticsView: React.FC = () => {
           <div className="bg-sky-400 flex items-center justify-center font-bold text-[#07110b]" style={{ width: '6%' }}>
             30
           </div>
-          <div className="bg-red-500 flex items-center justify-center font-bold text-white" style={{ width: '4%' }}>
+          <div className="bg-amber-500 flex items-center justify-center font-bold text-white" style={{ width: '4%' }}>
             20
           </div>
         </div>
@@ -624,7 +628,7 @@ export const AnalyticsView: React.FC = () => {
           <p><b className="text-[#1db947]">405 kg</b> verified output ({formatBp(t.yieldBp)} yield of covered)</p>
           <p><b className="text-[#f7c552]">45 kg</b> logged residue</p>
           <p><b className="text-sky-300">30 kg</b> awaiting proof ({formatBp(t.coverage)} covered)</p>
-          <p><b className="text-red-400">20 kg</b> held / disputed (not restocked)</p>
+          <p><b className="text-amber-400">20 kg</b> held / disputed (not restocked)</p>
         </div>
       </section>
 
@@ -726,7 +730,7 @@ export const AnalyticsView: React.FC = () => {
           <div className="grid gap-2.5 md:grid-cols-3">
             {briefing.findings.map((f, i) => (
               <div key={i} className="rounded-xl border border-white/10 bg-black/30 p-3">
-                <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${f.severity === 'critical' ? 'bg-red-500/20 text-red-300' : f.severity === 'warn' ? 'bg-amber-500/20 text-amber-200' : 'bg-sky-500/15 text-sky-300'}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${f.severity === 'critical' ? 'bg-amber-500/20 text-amber-300' : f.severity === 'warn' ? 'bg-amber-500/20 text-amber-200' : 'bg-sky-500/15 text-sky-300'}`}>
                   {f.severity}
                 </span>
                 <p className="mt-1.5 font-extrabold text-white">{f.title}</p>
@@ -747,14 +751,14 @@ export const AnalyticsView: React.FC = () => {
 export const CasesAndPolicyView: React.FC = () => (
   <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
     <div>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-3 py-1 text-xs font-extrabold tracking-wide text-red-300 uppercase">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-extrabold tracking-wide text-amber-300 uppercase">
         <TriangleAlert className="h-3.5 w-3.5" /> Issues &amp; Municipal Referrals
       </span>
       <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
         Hazardous Referrals &amp; Civic Ticket Tracking
       </h1>
     </div>
-    <div className="rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-xs text-red-200 flex items-center gap-3">
+    <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-xs text-amber-200 flex items-center gap-3">
       <ShieldAlert className="h-5 w-5 shrink-0" />
       <span>
         <b>Specialist Only — No Public Trade:</b> Battery, biomedical, asbestos, and e-waste hazards stay REPORT_ONLY with ≤ 90-day tracking and require municipal clearance before closure.

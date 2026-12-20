@@ -237,17 +237,17 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
       <div className="mt-6 rounded-2xl border border-white/10 bg-[#0d1417]/95 p-5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Radio className={`h-4 w-4 ${gpsState === 'Fresh' ? 'text-[#1db947]' : gpsState === 'Delayed' ? 'text-amber-300' : 'text-red-400'}`} />
+            <Radio className={`h-4 w-4 ${gpsState === 'Fresh' ? 'text-[#1db947]' : gpsState === 'Delayed' ? 'text-amber-300' : 'text-amber-400'}`} />
             <span className="font-extrabold text-white">GPS Freshness: {gpsState} ({gpsAgeSec}s since ping)</span>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void updateGps(32)} className="rounded-lg bg-emerald-500/20 px-3 py-1 font-bold text-emerald-200 cursor-pointer">Simulate 32s (Fresh)</button>
             <button type="button" onClick={() => void updateGps(180)} className="rounded-lg bg-amber-500/20 px-3 py-1 font-bold text-amber-200 cursor-pointer">Simulate 180s (Delayed)</button>
-            <button type="button" onClick={() => void updateGps(320)} className="rounded-lg bg-red-500/20 px-3 py-1 font-bold text-red-200 cursor-pointer">Simulate 320s (Stale)</button>
+            <button type="button" onClick={() => void updateGps(320)} className="rounded-lg bg-amber-500/20 px-3 py-1 font-bold text-amber-200 cursor-pointer">Simulate 320s (Stale)</button>
           </div>
         </div>
         {gpsState === 'Stale' && (
-          <p className="mt-2 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 font-semibold text-red-200">
+          <p className="mt-2 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 font-semibold text-amber-200">
             Stale GPS (&gt;300 s): Custody transfer blocked until manual scale/QR review completes.
           </p>
         )}

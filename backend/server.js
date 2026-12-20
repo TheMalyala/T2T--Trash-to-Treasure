@@ -9,6 +9,7 @@ import {
   estimatePrice,
   explainMatches,
   generateOpsBriefing,
+  generateSuggestions,
   slugFor as aiSlugFor,
   WASTE_META,
 } from './aiEngine.js';
@@ -918,8 +919,9 @@ app.post('/api/ai/classify', asyncRoute(async (req, res) => {
   const referenceId = b.referenceId ? String(b.referenceId) : null;
   const imageDigest = b.imageDigest ? String(b.imageDigest) : null;
   const photo = b.photo || null;
+  const language = ['en', 'te', 'hi'].includes(b.language) ? b.language : 'en';
 
-  const result = await analyzeWaste({ text, photo, quantityKg: qty, grade, condition: String(b.condition || 'Sorted') });
+  const result = await analyzeWaste({ text, photo, quantityKg: qty, grade, condition: String(b.condition || 'Sorted'), language });
   const code = `AI-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`;
   const co2Total = Math.round(result.estimatedCo2SavedPerKg * qty);
 
@@ -1051,6 +1053,7 @@ app.post('/api/ai/quality-assess', asyncRoute(async (req, res) => {
     moisturePct: Number(b.moisturePct || 0),
     notes: String(b.notes || ''),
     photo: b.photo || null,
+    language: ['en', 'te', 'hi'].includes(b.language) ? b.language : 'en',
   });
   const code = `AIQ-${Date.now().toString().slice(-6)}`;
   const { rows } = await query(
@@ -1101,7 +1104,7 @@ app.post('/api/ai/match-explain', asyncRoute(async (req, res) => {
     query("SELECT * FROM t2t_app_listings WHERE status = 'active'"),
     query('SELECT * FROM t2t_app_collectors'),
   ]);
-  const explained = await explainMatches(reqRows[0], listings, collectors);
+  const explained = await explainMatches(reqRows[0], listings, collectors, ['en', 'te', 'hi'].includes(req.body?.language) ? req.body.language : 'en');
   const code = `AIM-${Date.now().toString().slice(-6)}`;
   await query(
     `INSERT INTO t2t_app_ai_analyses (
@@ -1130,6 +1133,7 @@ app.post('/api/ai/cnd-assess', asyncRoute(async (req, res) => {
     quantityKg: Math.max(1, tonnes * 1000),
     grade: purityPct >= 92 ? 'Grade A' : 'Grade B',
     condition: hazardFlag ? 'Hazardous' : 'Bulk rubble',
+    language: ['en', 'te', 'hi'].includes(b.language) ? b.language : 'en',
   });
   const finalPolicy = hazardFlag ? 'Route to specialist' : state;
   const code = `AICND-${Date.now().toString().slice(-5)}`;
@@ -1204,9 +1208,44 @@ app.post('/api/ai/ops-briefing', asyncRoute(async (_req, res) => {
     aiAnalyses: aiRows.rows[0].cnt,
     aiOverrides: aiRows.rows[0].ovr,
   };
-  const briefing = await generateOpsBriefing(snapshot);
+  const briefing = await generateOpsBriefing(snapshot, ['en', 'te', 'hi'].includes(req.body?.language) ? req.body.language : 'en');
   await logEvent('ai.ops_briefing', 'ops_briefing', null, `BRIEF-${Date.now().toString().slice(-5)}`, briefing.headline);
   res.json(briefing);
+}));
+
+app.post('/api/ai/suggest', asyncRoute(async (req, res) => {
+  const b = req.body ?? {};
+  const language = ['en', 'te', 'hi'].includes(b.language) ? b.language : 'en';
+  const [l, ins, dis, ref, reqs, pks, aiRows] = await Promise.all([
+    query("SELECT COUNT(*)::int AS cnt, COALESCE(SUM(available_quantity_kg),0)::float AS kg FROM t2t_app_listings WHERE status='active'"),
+    query("SELECT COUNT(*)::int AS cnt, COUNT(*) FILTER (WHERE decision='hold')::int AS hold FROM t2t_app_inspections"),
+    query("SELECT COUNT(*) FILTER (WHERE status='open')::int AS cnt FROM t2t_app_disputes"),
+    query('SELECT COUNT(*)::int AS cnt FROM t2t_app_referrals'),
+    query("SELECT COUNT(*)::int AS cnt FROM t2t_app_requirements WHERE status='open'"),
+    query("SELECT COUNT(*)::int AS cnt FROM t2t_app_pickups WHERE status IN ('pending','in_transit')"),
+    query("SELECT COUNT(*)::int AS cnt, COUNT(*) FILTER (WHERE human_feedback='overridden')::int AS ovr FROM t2t_app_ai_analyses"),
+  ]);
+  const snapshot = {
+    activeListings: l.rows[0].cnt,
+    listedKg: Math.round(l.rows[0].kg),
+    inspections: ins.rows[0].cnt,
+    heldInspections: ins.rows[0].hold,
+    openDisputes: dis.rows[0].cnt,
+    referrals: ref.rows[0].cnt,
+    openRequirements: reqs.rows[0].cnt,
+    activePickups: pks.rows[0].cnt,
+    aiAnalyses: aiRows.rows[0].cnt,
+    aiOverrides: aiRows.rows[0].ovr,
+  };
+  const out = await generateSuggestions({
+    question: String(b.question || ''),
+    role: String(b.role || 'producer'),
+    activeTab: String(b.activeTab || 'ai_lab'),
+    language,
+    snapshot,
+  });
+  await logEvent('ai.copilot_suggestion', 'ai_copilot', null, `COP-${Date.now().toString().slice(-5)}`, `[${language}] "${String(b.question || 'quick guidance').slice(0, 60)}"`);
+  res.json(out);
 }));
 
 app.post('/api/ai/estimate-price', (req, res) => {

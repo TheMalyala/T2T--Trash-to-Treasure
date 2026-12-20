@@ -147,6 +147,16 @@ export const GUIDE_RULES = [
 
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview'];
 
+function langInstruction(language = 'en') {
+  if (language === 'te') {
+    return '\nLanguage rule: Write ALL human-readable prose values (names, rationale, binName, labels, visualCue, preparationSteps, contaminationRisks, safetyWarnings, feature, explanation, whyNotChosen, condition, newOutcome, uncertaintyReasons, summary, poolingAdvice, headline, findings, priorities, answer, suggestions[].title/rationale/actionLabel, followUps) in natural Telugu (తెలుగు script). Keep JSON property names and enum tokens (categorySlug, policyStatus, binColor, kind, direction, action, severity, riskLevel, tab) strictly in English.';
+  }
+  if (language === 'hi') {
+    return '\nLanguage rule: Write ALL human-readable prose values (names, rationale, binName, labels, visualCue, preparationSteps, contaminationRisks, safetyWarnings, feature, explanation, whyNotChosen, condition, newOutcome, uncertaintyReasons, summary, poolingAdvice, headline, findings, priorities, answer, suggestions[].title/rationale/actionLabel, followUps) in natural Hindi (हिन्दी Devanagari script). Keep JSON property names and enum tokens (categorySlug, policyStatus, binColor, kind, direction, action, severity, riskLevel, tab) strictly in English.';
+  }
+  return '\nLanguage rule: Respond in concise, practical English.';
+}
+
 export function slugFor(material) {
   const m = String(material || '').toLowerCase();
   if (m.includes('hdpe') || m.includes('pet') || m.includes('plastic') || m.includes('rubber') || m.includes('polymer')) return 'plastic waste';
@@ -289,7 +299,7 @@ function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
-export async function analyzeWaste({ text = '', photo = null, quantityKg = 100, grade = 'Sorted', condition = 'Sorted' }) {
+export async function analyzeWaste({ text = '', photo = null, quantityKg = 100, grade = 'Sorted', condition = 'Sorted', language = 'en' }) {
   const cleanText = String(text || '').trim();
   const local = classifyLocal(cleanText);
   const hasImage = Boolean(parseDataUrl(photo));
@@ -325,7 +335,7 @@ Return ONLY valid JSON matching this exact schema:
   ],
   "uncertaintyReasons": ["any reasons for uncertainty, or empty array if clear"]
 }
-Hard safety rule: batteries, lithium packs, electronics, e-waste, biomedical waste, solvents, paints, asbestos, or hazardous chemicals MUST always have policyStatus="Route to specialist", binColor="Red".`;
+Hard safety rule: batteries, lithium packs, electronics, e-waste, biomedical waste, solvents, paints, asbestos, or hazardous chemicals MUST always have policyStatus="Route to specialist", binColor="Red".${langInstruction(language)}`;
 
   const gem = await callGeminiJson(prompt, photo);
   const g = gem?.data;
@@ -586,6 +596,7 @@ export async function assessQuality({
   moisturePct = 0,
   notes = '',
   photo = null,
+  language = 'en',
 }) {
   const netKg = Math.max(0, Number(grossKg) - Number(tareKg));
   const limitBp = 500;
@@ -614,7 +625,7 @@ Return ONLY valid JSON:
     { "condition": "what change moves gate status", "newOutcome": "Pass|Hold|Fail" }
   ],
   "confidence": number 0.4 to 0.96
-}`;
+}${langInstruction(language)}`;
 
   const gem = await callGeminiJson(prompt, photo);
   const g = gem?.data;
@@ -720,7 +731,7 @@ Return ONLY valid JSON:
   };
 }
 
-export async function explainMatches(requirement, listings, collectors) {
+export async function explainMatches(requirement, listings, collectors, language = 'en') {
   const reqCat = slugFor(requirement.category_slug);
   const maxDist = Number(requirement.max_supplier_distance_km || 10);
   const maxPrice = Number(requirement.max_price_per_kg || 999);
@@ -775,7 +786,7 @@ export async function explainMatches(requirement, listings, collectors) {
 
   const prompt = `Explain concisely in JSON why these supplier listings matched or were excluded for buyer requirement "${requirement.title}" (${requirement.quantity_kg} kg ${reqCat}, max ₹${maxPrice}/kg, radius ${maxDist} km):
 Matches: ${JSON.stringify(scored.slice(0, 5))}.
-Return JSON: { "summary": "2-sentence plain English pooling & route recommendation", "poolingAdvice": "1 crisp sentence" }`;
+Return JSON: { "summary": "2-sentence plain English pooling & route recommendation", "poolingAdvice": "1 crisp sentence" }${langInstruction(language)}`;
 
   const gem = await callGeminiJson(prompt, null, 10000);
   const totalEligibleKg = eligible.reduce((a, x) => a + x.availableKg, 0);
@@ -795,7 +806,7 @@ Return JSON: { "summary": "2-sentence plain English pooling & route recommendati
   };
 }
 
-export async function generateOpsBriefing(snapshot) {
+export async function generateOpsBriefing(snapshot, language = 'en') {
   const prompt = `You are T2T's AI Operations & Risk Analyst. Produce an executive briefing strictly grounded in this LIVE PostgreSQL snapshot (do NOT invent numbers or IDs not in the JSON):
 ${JSON.stringify(snapshot)}
 Return ONLY valid JSON:
@@ -807,7 +818,7 @@ Return ONLY valid JSON:
     { "severity": "info|warn|critical", "title": "short title", "evidence": "exact DB metric/count", "recommendation": "concrete next step" }
   ],
   "priorities": ["3 concise action items"]
-}`;
+}${langInstruction(language)}`;
   const gem = await callGeminiJson(prompt, null, 12000);
   if (gem?.data?.headline) {
     return {
@@ -839,5 +850,64 @@ Return ONLY valid JSON:
     provider: 'Deterministic Ops Risk Engine',
     generatedAt: new Date().toISOString(),
     snapshot,
+  };
+}
+
+export async function generateSuggestions({ question = '', role = 'producer', activeTab = 'ai_lab', language = 'en', snapshot = {} }) {
+  const cleanQ = String(question || '').trim() || 'Give me prioritized actions for my workspace right now.';
+  const allowedTabs = ['marketplace', 'explore', 'requests', 'plans', 'repair', 'ai_lab', 'qr_ai', 'traceability', 'scrap', 'biowaste', 'construction', 'orders', 'quality', 'console', 'ledger', 'analytics', 'cases', 'legal', 'dashboard'];
+
+  const prompt = `You are T2T (Trash to Treasure) Copilot — an actionable circular economy AI assistant embedded inside the app.
+User role: ${role}. Current page tab: ${activeTab}.
+User question: "${cleanQ}"
+Live PostgreSQL workspace snapshot (ground every number strictly in this JSON):
+${JSON.stringify(snapshot)}
+Available navigation tab IDs: ${allowedTabs.join(', ')}.
+
+Return ONLY valid JSON:
+{
+  "answer": "2-4 crisp sentences giving direct analysis & guidance grounded in live DB figures",
+  "suggestions": [
+    { "title": "short action title", "rationale": "1 sentence why it helps", "tab": "one allowed tab id", "actionLabel": "short button label" }
+  ],
+  "followUps": ["2-3 short follow-up questions the user might ask"]
+}${langInstruction(language)}`;
+
+  const gem = await callGeminiJson(prompt, null, 14000);
+  if (gem?.data?.answer) {
+    const suggestions = Array.isArray(gem.data.suggestions)
+      ? gem.data.suggestions.slice(0, 3).map((s) => ({
+          title: String(s.title || 'Next step'),
+          rationale: String(s.rationale || ''),
+          tab: allowedTabs.includes(s.tab) ? s.tab : 'ai_lab',
+          actionLabel: String(s.actionLabel || 'Open'),
+        }))
+      : [];
+    return {
+      answer: String(gem.data.answer),
+      suggestions,
+      followUps: Array.isArray(gem.data.followUps) ? gem.data.followUps.slice(0, 3).map(String) : [],
+      provider: `Gemini Copilot (${gem.model})`,
+      language,
+      generatedAt: new Date().toISOString(),
+    };
+  }
+
+  return {
+    answer:
+      language === 'te'
+        ? `ప్రస్తుతం ${snapshot.activeListings ?? 0} జాబితాలు, ${snapshot.heldInspections ?? 0} హోల్డ్ తనిఖీలు మరియు ${snapshot.referrals ?? 0} స్పెషలిస్ట్ రిఫరల్స్ ఉన్నాయి. ముందుగా నాణ్యత తనిఖీ మరియు వ్యర్థ విభజనపై దృష్టి పెట్టండి.`
+        : language === 'hi'
+          ? `वर्तमान में ${snapshot.activeListings ?? 0} सक्रिय लिस्टिंग, ${snapshot.heldInspections ?? 0} होल्ड निरीक्षण और ${snapshot.referrals ?? 0} विशेषज्ञ रेफ़रल हैं। पहले गुणवत्ता जाँच और कचरा पृथक्करण पूरा करें।`
+          : `Live workspace shows ${snapshot.activeListings ?? 0} active listings, ${snapshot.heldInspections ?? 0} inspection hold(s), and ${snapshot.referrals ?? 0} specialist referral(s). Prioritize clearing held quality checks and running AI segregation on mixed loads.`,
+    suggestions: [
+      { title: 'Review Quality Holds', rationale: `${snapshot.heldInspections ?? 0} lot(s) await independent sign-off.`, tab: 'quality', actionLabel: 'Open Quality' },
+      { title: 'Run AI Waste Segregation', rationale: 'Classify photos or mixed loads with explainable bin guidance.', tab: 'ai_lab', actionLabel: 'Open AI Lab' },
+      { title: 'Inspect Supplier Matches', rationale: 'Check fillable reverse requests and exclusion codes.', tab: 'requests', actionLabel: 'Open Requests' },
+    ],
+    followUps: ['How do I clear a held inspection?', 'Which recyclable stream earns the highest rate?', 'How should I handle swollen batteries?'],
+    provider: 'Deterministic Copilot Fallback',
+    language,
+    generatedAt: new Date().toISOString(),
   };
 }

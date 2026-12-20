@@ -31,7 +31,7 @@ export const WASTE_CATEGORY_META: Record<
   'e-waste': {
     label: 'E-Waste',
     shortLabel: 'E-Waste',
-    color: '#f2352c',
+    color: '#ff8c3a',
     avgRatePerKg: 68,
     co2Factor: 3.8,
   },

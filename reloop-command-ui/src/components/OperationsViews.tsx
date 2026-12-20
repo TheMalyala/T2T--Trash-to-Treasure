@@ -23,6 +23,7 @@ import { formatInr, formatKg, formatBp } from '../pilot/format';
 import { PickupWorkflowPanel, RequirementsPanel, CollectorToolsPanel } from './RolePanels';
 import { PooledOrdersPanel } from './WorkflowPanels';
 import { ExplainableAiPanel } from './ExplainableAiPanel';
+import { useUiPreferences } from '../i18n';
 import { reloopApi, type AiMatchExplainDto, type AiRecommendationDto } from '../services/api';
 import type { PickupRequest } from '../types';
 
@@ -30,7 +31,7 @@ import type { PickupRequest } from '../types';
  * 1. Explore Heatmap (Leaflet dark corridor map + thin-cell suppression)
  * ===================================================================== */
 const LAYER_LABELS = ['Supply', 'Demand', 'Active Trip', 'Civic'] as const;
-const LAYER_COLORS = ['#1db947', '#f7c552', '#ff6a1a', '#f2352c'];
+const LAYER_COLORS = ['#1db947', '#f7c552', '#ff6a1a', '#ff8c3a'];
 
 export const ExploreHeatmapView: React.FC = () => {
   const mapEl = useRef<HTMLDivElement | null>(null);
@@ -242,13 +243,14 @@ export const ExploreHeatmapView: React.FC = () => {
  * 2. Reverse Request + Bargaining & Plans
  * ===================================================================== */
 export const RequestsView: React.FC = () => {
+  const { lang } = useUiPreferences();
   const [matchExplain, setMatchExplain] = useState<AiMatchExplainDto | null>(null);
   const [matchBusy, setMatchBusy] = useState(false);
 
   const runExplain = async () => {
     setMatchBusy(true);
     try {
-      setMatchExplain(await reloopApi.explainMatchAi());
+      setMatchExplain(await reloopApi.explainMatchAi(undefined, lang));
     } finally {
       setMatchBusy(false);
     }
@@ -300,7 +302,7 @@ export const RequestsView: React.FC = () => {
               <div key={c.listingId} className={`rounded-xl border p-3 ${c.eligible ? 'border-emerald-400/30 bg-emerald-500/[0.06]' : 'border-white/10 bg-black/30'}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-extrabold text-white">{c.title}</span>
-                  <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${c.eligible ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/15 text-red-300'}`}>
+                  <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${c.eligible ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>
                     {c.eligible ? `MATCH ${c.score}%` : 'EXCLUDED'}
                   </span>
                 </div>
@@ -312,7 +314,7 @@ export const RequestsView: React.FC = () => {
                     <span key={r} className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-200">✓ {r}</span>
                   ))}
                   {c.exclusions.map((ex) => (
-                    <span key={ex} className="rounded bg-red-500/20 px-1.5 py-0.5 font-mono text-[10px] text-red-300">✕ {ex}</span>
+                    <span key={ex} className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">✕ {ex}</span>
                   ))}
                 </div>
               </div>
@@ -413,7 +415,7 @@ export const PlansView: React.FC = () => {
             <div
               key={lot.id}
               className={`flex items-center justify-between rounded-xl border p-4 text-xs ${
-                lot.ok ? 'border-emerald-400/25 bg-emerald-500/[0.06]' : 'border-red-400/25 bg-red-500/[0.06]'
+                lot.ok ? 'border-emerald-400/25 bg-emerald-500/[0.06]' : 'border-amber-400/25 bg-amber-500/[0.06]'
               }`}
             >
               <div>
@@ -422,7 +424,7 @@ export const PlansView: React.FC = () => {
                   {lot.kg} kg · {lot.km} km road
                 </p>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${lot.ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}`}>
+              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${lot.ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
                 {lot.note}
               </span>
             </div>
@@ -505,7 +507,7 @@ export const PlansView: React.FC = () => {
             Accept &amp; Reserve Pool (W1 + W2 Atomic Hold)
           </button>
           {w2Lost && (
-            <p className="flex items-center gap-1.5 font-semibold text-red-300">
+            <p className="flex items-center gap-1.5 font-semibold text-amber-300">
               <AlertCircle className="h-4 w-4" /> Reservation blocked: W2 lost stock — partial atomic hold prevented.
             </p>
           )}
@@ -524,6 +526,7 @@ export const PlansView: React.FC = () => {
  * 3. Construction & Bulk Intake + Fleet Tools
  * ===================================================================== */
 export const ConstructionView: React.FC = () => {
+  const { lang } = useUiPreferences();
   const [tonnes, setTonnes] = useState(12);
   const [purityPct, setPurityPct] = useState(96);
   const [soilPct, setSoilPct] = useState(3);
@@ -541,7 +544,7 @@ export const ConstructionView: React.FC = () => {
   const runAiCnd = async () => {
     setAiCndBusy(true);
     try {
-      const res = await reloopApi.assessCndAi({ tonnes, purityPct, soilPct, metalPct, hazardFlag });
+      const res = await reloopApi.assessCndAi({ tonnes, purityPct, soilPct, metalPct, hazardFlag, language: lang });
       setAiCnd(res);
     } finally {
       setAiCndBusy(false);
@@ -580,7 +583,7 @@ export const ConstructionView: React.FC = () => {
           </label>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-4">
-          <label className="inline-flex items-center gap-2 font-bold text-red-200">
+          <label className="inline-flex items-center gap-2 font-bold text-amber-200">
             <input type="checkbox" checked={hazardFlag} onChange={(e) => setHazardFlag(e.target.checked)} />
             Hazard flag (asbestos / lead paint / solvent)
           </label>
@@ -604,7 +607,7 @@ export const ConstructionView: React.FC = () => {
                 ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
                 : result.state === 'HOLD'
                   ? 'border-amber-400/30 bg-amber-500/10 text-amber-200'
-                  : 'border-red-400/30 bg-red-500/10 text-red-200'
+                  : 'border-amber-400/30 bg-amber-500/10 text-amber-200'
             }`}
           >
             <ShieldAlert className="h-4 w-4 shrink-0" /> {result.state}: {result.note}

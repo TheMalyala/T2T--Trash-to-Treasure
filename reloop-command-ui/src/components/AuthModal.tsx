@@ -30,7 +30,7 @@ const ROLE_CARDS: {
     title: 'Consumer / Buyer',
     desc: 'Post requirements, match pools, order & verify deliveries.',
     icon: ShoppingBag,
-    accent: 'text-red-400',
+    accent: 'text-amber-400',
   },
   {
     id: 'collector',

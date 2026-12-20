@@ -285,6 +285,15 @@ export interface AiMatchExplainDto {
   }>;
 }
 
+export interface AiCopilotDto {
+  answer: string;
+  suggestions: Array<{ title: string; rationale: string; tab: string; actionLabel: string }>;
+  followUps: string[];
+  provider: string;
+  language: string;
+  generatedAt: string;
+}
+
 export interface AiOpsBriefingDto {
   riskLevel: 'low' | 'moderate' | 'high';
   riskScore: number;
@@ -672,6 +681,7 @@ export const reloopApi = {
     grade?: string;
     domain?: string;
     referenceId?: string;
+    language?: 'en' | 'te' | 'hi';
   }) => request<AiRecommendationDto>('/ai/classify', { method: 'POST', body: JSON.stringify(payload) }),
   getAiAnalyses: (params?: { domain?: string; policyStatus?: string; limit?: number }) => {
     const sp = new URLSearchParams();
@@ -694,12 +704,16 @@ export const reloopApi = {
     photo?: string;
     imageDigest?: string;
     referenceId?: string;
+    language?: 'en' | 'te' | 'hi';
   }) => request<AiRecommendationDto>('/ai/quality-assess', { method: 'POST', body: JSON.stringify(payload) }),
-  explainMatchAi: (requirementId?: number) =>
-    request<AiMatchExplainDto>('/ai/match-explain', { method: 'POST', body: JSON.stringify({ requirementId }) }),
-  assessCndAi: (payload: { tonnes: number; purityPct: number; soilPct: number; metalPct: number; hazardFlag: boolean; notes?: string; photo?: string }) =>
+  explainMatchAi: (requirementId?: number, language?: 'en' | 'te' | 'hi') =>
+    request<AiMatchExplainDto>('/ai/match-explain', { method: 'POST', body: JSON.stringify({ requirementId, language }) }),
+  assessCndAi: (payload: { tonnes: number; purityPct: number; soilPct: number; metalPct: number; hazardFlag: boolean; notes?: string; photo?: string; language?: 'en' | 'te' | 'hi' }) =>
     request<AiRecommendationDto>('/ai/cnd-assess', { method: 'POST', body: JSON.stringify(payload) }),
-  getAiOpsBriefing: () => request<AiOpsBriefingDto>('/ai/ops-briefing', { method: 'POST' }),
+  getAiOpsBriefing: (language?: 'en' | 'te' | 'hi') =>
+    request<AiOpsBriefingDto>('/ai/ops-briefing', { method: 'POST', body: JSON.stringify({ language }) }),
+  askAiCopilot: (payload: { question: string; role?: string; activeTab?: string; language?: 'en' | 'te' | 'hi' }) =>
+    request<AiCopilotDto>('/ai/suggest', { method: 'POST', body: JSON.stringify(payload) }),
   estimatePrice: (payload: { categorySlug: string; quantityKg: number; grade?: string }) =>
     request<AiPriceEstimateDto>('/ai/estimate-price', { method: 'POST', body: JSON.stringify(payload) }),
 

@@ -45,13 +45,13 @@ const tone = (status: string) => {
     )
   )
     return 'bg-amber-500/15 text-amber-300';
-  if (['reject', 'rejected', 'suspended'].includes(s)) return 'bg-red-500/15 text-red-300';
+  if (['reject', 'rejected', 'suspended'].includes(s)) return 'bg-amber-500/15 text-amber-300';
   return 'bg-white/10 text-white/70';
 };
 
 const Err: React.FC<{ msg: string | null }> = ({ msg }) =>
   msg ? (
-    <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-1.5 text-[11px] font-semibold text-red-200">
+    <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200">
       <AlertCircle className="h-3.5 w-3.5 shrink-0" /> {msg}
     </p>
   ) : null;
@@ -601,7 +601,7 @@ export const InspectionPanel: React.FC<{
                   <p className="font-mono text-[11px] font-extrabold text-[#f7c552]">
                     {row.inspectionCode}
                     {row.restrictedMaterial && (
-                      <span className="ml-2 rounded-full bg-red-500/20 px-2 py-0.5 font-sans text-[10px] font-bold text-red-200">
+                      <span className="ml-2 rounded-full bg-amber-500/20 px-2 py-0.5 font-sans text-[10px] font-bold text-amber-200">
                         restricted material controls
                       </span>
                     )}

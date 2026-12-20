@@ -179,7 +179,7 @@ export const ScrapCollectionView: React.FC<ScrapCollectionViewProps> = ({
             </p>
 
             {error && (
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-200">
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 {error}
               </div>
@@ -320,7 +320,7 @@ export const ScrapCollectionView: React.FC<ScrapCollectionViewProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f7c552] via-[#ff6a1a] to-[#f2352c] px-4 py-3 text-sm font-extrabold text-[#0b0e0f] shadow-lg transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f7c552] via-[#ff6a1a] to-[#ff8c3a] px-4 py-3 text-sm font-extrabold text-[#0b0e0f] shadow-lg transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
