@@ -21,7 +21,7 @@ export async function resetAndSeed() {
       t2t_app_drivers, t2t_app_members, t2t_app_collectors,
       t2t_app_organisations, t2t_app_role_applications, t2t_app_profiles,
       t2t_app_roles, t2t_app_listings, t2t_app_facilities,
-      t2t_app_industries, t2t_app_users
+      t2t_app_industries, t2t_app_ai_analyses, t2t_app_users
     RESTART IDENTITY CASCADE
   `);
   await insertSeedData();
@@ -241,4 +241,83 @@ async function insertSeedData() {
   await logEvent('handover.qr_signed', 'pickup', 2, 'T2T-HYD-08', 'Dual QR attestation completed at Scale SC-07 (Driver + Inspector).', { scaleId: 'SC-07', gpsAgeSec: 32 });
   await logEvent('inspection.hold', 'inspection', 1, 'QIN-HDPE-20KG', '20 kg share held — impurity 460 ± 70 bp overlaps 500 bp gate.', { impurityPercent: 4.6, uncertaintyBp: 70, limitBp: 500 });
   await logEvent('referral.routed', 'municipal_referral', 1, 'GHMC-1001', 'Lithium battery routed to specialist handler — no public listing created.', { policyState: 'ROUTE_TO_SPECIALIST', slaDays: 90 });
+
+  // Seed initial Explainable AI analyses so calibration & audit history are live from first load
+  await query(
+    `INSERT INTO t2t_app_ai_analyses (
+      analysis_code, domain, reference_id, input_text, has_image, provider, model,
+      primary_label, category_slug, confidence, confidence_band, policy_status, safety_override,
+      segregation, xai, price_estimate, co2_saved_kg, human_feedback
+    ) VALUES
+    ($1, 'segregation', 'T2T-HYD-08', 'Clean #2 HDPE flakes, dry translucent polymer', false, 'Gemini Reasoning (gemini-2.5-flash)', 'gemini-2.5-flash',
+      'HDPE #2 rigid plastic', 'plastic waste', 0.91, 'high', 'Eligible to list', false, $2::jsonb, $3::jsonb, $4::jsonb, 912, 'confirmed'),
+    ($5, 'segregation', 'GHMC-1001', 'Swollen lithium battery pack from UPS module', false, 'Gemini Reasoning (gemini-2.5-flash) + Policy Safety Override', 'gemini-2.5-flash',
+      'Lithium / lead battery', 'e-waste', 0.96, 'high', 'Route to specialist', true, $6::jsonb, $7::jsonb, $8::jsonb, 23, 'escalated')`,
+    [
+      'AI-SEED-001',
+      JSON.stringify({
+        binColor: 'Blue',
+        binName: 'Dry Recyclable (Rigid Polymer)',
+        resinOrCode: 'HDPE #2',
+        recyclable: true,
+        detectedItems: [{ label: 'HDPE #2 flakes', categorySlug: 'plastic waste', sharePct: 100, binColor: 'Blue', recyclable: true, action: 'recycle', visualCue: 'Clean #2 HDPE polymer descriptor' }],
+        preparationSteps: ['Rinse residue and drain dry.', 'Verify impurity ≤ 5% on scale ticket SC-07.', 'Bag cleanly for corridor pickup.'],
+        contaminationRisks: ['Mixed PVC or multi-layer film triggers hold (>500 bp).'],
+        safetyWarnings: ['Store away from open heat.'],
+      }),
+      JSON.stringify({
+        summary: 'Single clean HDPE #2 polymer stream matched with high confidence and low contamination indicators.',
+        decisionTrace: [
+          { stage: '1. Input & Privacy Prep', status: 'done', detail: 'Text-only input evaluated.' },
+          { stage: '2. Stream & Item Recognition', status: 'done', detail: 'HDPE #2 rigid plastic identified.' },
+          { stage: '3. Deterministic Safety Gate', status: 'done', detail: 'No hazardous or restricted triggers detected.' },
+          { stage: '4. Policy & Segregation Mapping', status: 'done', detail: 'Assigned Blue Bin · Eligible to list.' },
+          { stage: '5. Confidence & Human Gate', status: 'done', detail: '91% confidence · confirmed by pilot operator.' },
+        ],
+        featureAttributions: [
+          { feature: 'Token "HDPE #2" → Resin 2', kind: 'keyword', impact: 88, direction: 'supports', explanation: 'Matches high-demand HDPE-FLK-v1.2 closed-loop polymer spec.' },
+          { feature: 'No photo attached', kind: 'uncertainty', impact: -18, direction: 'opposes', explanation: 'Visual discoloration check pending inbound photo.' },
+        ],
+        alternatives: [{ label: 'PET / general plastics', categorySlug: 'plastic waste', probability: 0.06, whyNotChosen: 'Explicit #2 HDPE designation.' }],
+        counterfactuals: [{ condition: 'Impurity exceeds 5% (500 bp)', newOutcome: 'Hold for sorting and grade downgrade.' }],
+        uncertaintyReasons: ['Inbound photo recommended at SC-07 pickup check.'],
+        requiresHumanReview: false,
+        reviewReason: 'Confirmed by pilot operator.',
+        humanNotice: 'AI assists sorting; final acceptance requires inspector sign-off.',
+      }),
+      JSON.stringify({ categorySlug: 'plastic waste', grade: 'Sorted', quantityKg: 480, recommendedPricePerKg: 24, minPricePerKg: 20.4, maxPricePerKg: 28.3, estimatedTotalValue: 11520, basis: 'Hyderabad pilot corridor reference rates' }),
+      'AI-SEED-002',
+      JSON.stringify({
+        binColor: 'Red',
+        binName: 'Hazardous / Authorised Specialist Only',
+        resinOrCode: 'Li-Ion / Form 1',
+        recyclable: 'specialist',
+        detectedItems: [{ label: 'Swollen lithium battery pack', categorySlug: 'e-waste', sharePct: 100, binColor: 'Red', recyclable: 'specialist', action: 'specialist', visualCue: 'Battery + swollen thermal hazard keywords' }],
+        preparationSteps: ['Isolate immediately in fire-safe sand/metal containment.', 'DO NOT crush, puncture, or list publicly.', 'Route via GHMC Authorised E-Waste Desk (Form 1).'],
+        contaminationRisks: ['Electrolyte leak & heavy-metal contamination.'],
+        safetyWarnings: ['Thermal runaway / fire hazard — PPE & non-conductive isolation required.'],
+      }),
+      JSON.stringify({
+        summary: 'Swollen lithium battery pack blocked from public marketplace by deterministic safety override and routed to Red Bin specialist.',
+        decisionTrace: [
+          { stage: '1. Input & Privacy Prep', status: 'done', detail: 'Hazard screening invoked.' },
+          { stage: '2. Stream & Item Recognition', status: 'done', detail: 'Lithium battery pack detected.' },
+          { stage: '3. Deterministic Safety Gate', status: 'alert', detail: 'OVERRIDE: Restricted battery stream blocked from public trade.' },
+          { stage: '4. Policy & Segregation Mapping', status: 'alert', detail: 'Assigned Red Bin · Route to specialist.' },
+          { stage: '5. Confidence & Human Gate', status: 'warn', detail: '96% confidence · escalated to GHMC-1001.' },
+        ],
+        featureAttributions: [
+          { feature: 'Restricted rule ("battery", "lithium")', kind: 'policy', impact: 100, direction: 'override', explanation: 'Mandatory safety gate prevents public listing.' },
+          { feature: 'Thermal risk cue ("swollen")', kind: 'keyword', impact: 92, direction: 'override', explanation: 'Elevated fire risk requires sealed containment.' },
+        ],
+        alternatives: [{ label: 'Electronic scrap', categorySlug: 'e-waste', probability: 0.04, whyNotChosen: 'Battery pack carries stricter Form 1 containment.' }],
+        counterfactuals: [{ condition: 'Authorised Form 1 handler completes pickup', newOutcome: 'Ticket GHMC-1001 closed with manifest.' }],
+        uncertaintyReasons: [],
+        requiresHumanReview: true,
+        reviewReason: 'Authorised hazardous handler required.',
+        humanNotice: 'AI assists sorting; restricted waste requires authorised handler clearance.',
+      }),
+      JSON.stringify({ categorySlug: 'e-waste', grade: 'Sorted', quantityKg: 6, recommendedPricePerKg: 0, minPricePerKg: 0, maxPricePerKg: 0, estimatedTotalValue: 0, basis: 'Restricted — specialist disposal only' }),
+    ],
+  );
 }

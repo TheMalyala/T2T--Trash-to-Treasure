@@ -4,6 +4,7 @@ import {
   AlertCircle,
   BadgeCheck,
   BarChart3,
+  Brain,
   Building2,
   CheckCircle2,
   ClipboardList,
@@ -23,7 +24,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { WASTE_CATEGORY_META } from '../data/reloopData';
-import { reloopApi, type AuthRoleAssignmentDto } from '../services/api';
+import { reloopApi, type AiOpsBriefingDto, type AuthRoleAssignmentDto } from '../services/api';
 import type {
   AccountRole,
   AdminInviteResult,
@@ -871,6 +872,8 @@ const textListSummary = (value: unknown): string => strList(value).slice(0, 3).j
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRole }) => {
   const [roles, setRoles] = useState<AuthRoleAssignmentDto[]>([]);
   const [overview, setOverview] = useState<AdminOverviewDto | null>(null);
+  const [aiBriefing, setAiBriefing] = useState<AiOpsBriefingDto | null>(null);
+  const [aiBriefBusy, setAiBriefBusy] = useState(false);
   const [applications, setApplications] = useState<AdminRoleApplicationDetail[]>([]);
   const [organisations, setOrganisations] = useState<AdminLogisticsOrganisationDetail[]>([]);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
@@ -1116,6 +1119,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onSwitchRo
         <div className="mt-6 space-y-5">
           {tab === 'overview' && (
             <>
+              <div className="rounded-2xl border border-violet-400/30 bg-violet-500/[0.08] p-5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="flex items-center gap-1.5 text-sm font-extrabold text-white">
+                      <Brain className="h-4 w-4 text-violet-300" /> AI Operations &amp; Anomaly Briefing
+                    </p>
+                    <p className="mt-0.5 text-white/60">
+                      Grounded strictly in live PostgreSQL counts — flags disputes, duplicate photo hashes, quality holds &amp; AI overrides.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={aiBriefBusy}
+                    onClick={async () => {
+                      setAiBriefBusy(true);
+                      try {
+                        setAiBriefing(await reloopApi.getAiOpsBriefing());
+                      } finally {
+                        setAiBriefBusy(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-violet-500 px-3.5 py-2 text-xs font-extrabold text-white hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                  >
+                    {aiBriefBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}
+                    {aiBriefBusy ? 'Analyzing DB…' : 'Generate Briefing'}
+                  </button>
+                </div>
+                {aiBriefing && (
+                  <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
+                    <p className="font-bold text-white">
+                      <span className="mr-2 rounded-full bg-violet-500/25 px-2 py-0.5 text-[10px] uppercase text-violet-200">
+                        Risk {aiBriefing.riskScore}/100 · {aiBriefing.riskLevel}
+                      </span>
+                      {aiBriefing.headline}
+                    </p>
+                    <div className="grid gap-2 md:grid-cols-3">
+                      {aiBriefing.findings.map((f, i) => (
+                        <div key={i} className="rounded-xl border border-white/10 bg-black/30 p-3">
+                          <p className="font-extrabold text-white">{f.title}</p>
+                          <p className="mt-0.5 text-white/65">{f.evidence}</p>
+                          <p className="mt-1 text-emerald-300">→ {f.recommendation}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className={CARD}>
                 <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
                   <BarChart3 className="h-4 w-4 text-violet-300" /> Platform Overview

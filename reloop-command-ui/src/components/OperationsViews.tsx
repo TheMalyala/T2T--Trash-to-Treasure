@@ -2,14 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as L from 'leaflet';
 import {
   AlertCircle,
+  Brain,
   Building2,
   CheckCircle2,
   Handshake,
   Layers,
+  Loader2,
   Map as MapIcon,
   Printer,
   RefreshCw,
   ShieldAlert,
+  Sparkles,
   Truck,
 } from 'lucide-react';
 import { zones, sourceCounts } from '../pilot/seedZones';
@@ -19,7 +22,8 @@ import { totals } from '../pilot/finance';
 import { formatInr, formatKg, formatBp } from '../pilot/format';
 import { PickupWorkflowPanel, RequirementsPanel, CollectorToolsPanel } from './RolePanels';
 import { PooledOrdersPanel } from './WorkflowPanels';
-import { reloopApi } from '../services/api';
+import { ExplainableAiPanel } from './ExplainableAiPanel';
+import { reloopApi, type AiMatchExplainDto, type AiRecommendationDto } from '../services/api';
 import type { PickupRequest } from '../types';
 
 /* =====================================================================
@@ -237,20 +241,91 @@ export const ExploreHeatmapView: React.FC = () => {
 /* =====================================================================
  * 2. Reverse Request + Bargaining & Plans
  * ===================================================================== */
-export const RequestsView: React.FC = () => (
-  <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-    <div>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-extrabold tracking-wide text-amber-300 uppercase">
-        <Layers className="h-3.5 w-3.5" /> Reverse Requests &amp; Pooling
-      </span>
-      <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-        Buyer Requirements &amp; Supplier Matching
-      </h1>
+export const RequestsView: React.FC = () => {
+  const [matchExplain, setMatchExplain] = useState<AiMatchExplainDto | null>(null);
+  const [matchBusy, setMatchBusy] = useState(false);
+
+  const runExplain = async () => {
+    setMatchBusy(true);
+    try {
+      setMatchExplain(await reloopApi.explainMatchAi());
+    } finally {
+      setMatchBusy(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-extrabold tracking-wide text-amber-300 uppercase">
+            <Layers className="h-3.5 w-3.5" /> Reverse Requests &amp; Pooling
+          </span>
+          <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
+            Buyer Requirements &amp; Supplier Matching
+          </h1>
+        </div>
+        <button
+          type="button"
+          disabled={matchBusy}
+          onClick={() => void runExplain()}
+          className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-xs font-extrabold text-white hover:brightness-110 disabled:opacity-50 cursor-pointer"
+        >
+          {matchBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Brain className="h-4 w-4" />}
+          AI Explain Matches &amp; Exclusions
+        </button>
+      </div>
+
+      {matchExplain && (
+        <section className="space-y-3 rounded-2xl border border-violet-400/30 bg-violet-500/[0.06] p-5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-[10px] font-extrabold tracking-wider text-violet-300 uppercase">
+                {matchExplain.provider} · {matchExplain.analysisCode}
+              </span>
+              <h2 className="mt-0.5 text-base font-extrabold text-white">
+                {matchExplain.requirementTitle} — {matchExplain.fillPct}% fillable ({matchExplain.matchedKg} / {matchExplain.targetKg} kg)
+              </h2>
+            </div>
+            {matchExplain.recommendedCollector && (
+              <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-200">
+                Suggested Fleet: {matchExplain.recommendedCollector.name} ({matchExplain.recommendedCollector.etaMin} min)
+              </span>
+            )}
+          </div>
+          <p className="text-white/80">{matchExplain.summary}</p>
+          <p className="text-emerald-300">Pooling advice: {matchExplain.poolingAdvice}</p>
+          <div className="grid gap-2 md:grid-cols-2">
+            {matchExplain.candidates.map((c) => (
+              <div key={c.listingId} className={`rounded-xl border p-3 ${c.eligible ? 'border-emerald-400/30 bg-emerald-500/[0.06]' : 'border-white/10 bg-black/30'}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-extrabold text-white">{c.title}</span>
+                  <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${c.eligible ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/15 text-red-300'}`}>
+                    {c.eligible ? `MATCH ${c.score}%` : 'EXCLUDED'}
+                  </span>
+                </div>
+                <p className="mt-1 text-white/60">
+                  {c.seller} · {c.distanceKm} km · ₹{c.pricePerKg}/kg · {c.availableKg} kg
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {c.reasons.map((r) => (
+                    <span key={r} className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-200">✓ {r}</span>
+                  ))}
+                  {c.exclusions.map((ex) => (
+                    <span key={ex} className="rounded bg-red-500/20 px-1.5 py-0.5 font-mono text-[10px] text-red-300">✕ {ex}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <RequirementsPanel />
+      <PooledOrdersPanel />
     </div>
-    <RequirementsPanel />
-    <PooledOrdersPanel />
-  </div>
-);
+  );
+};
 
 export const PlansView: React.FC = () => {
   const [revision, setRevision] = useState(1);
@@ -455,10 +530,22 @@ export const ConstructionView: React.FC = () => {
   const [metalPct, setMetalPct] = useState(2);
   const [hazardFlag, setHazardFlag] = useState(false);
   const [result, setResult] = useState<{ state: string; note: string } | null>(null);
+  const [aiCnd, setAiCnd] = useState<AiRecommendationDto | null>(null);
+  const [aiCndBusy, setAiCndBusy] = useState(false);
 
   const checkIntake = async () => {
     const res = await reloopApi.checkCndIntake({ tonnes, purityPct, soilPct, metalPct, hazardFlag });
     setResult(res);
+  };
+
+  const runAiCnd = async () => {
+    setAiCndBusy(true);
+    try {
+      const res = await reloopApi.assessCndAi({ tonnes, purityPct, soilPct, metalPct, hazardFlag });
+      setAiCnd(res);
+    } finally {
+      setAiCndBusy(false);
+    }
   };
 
   return (
@@ -500,6 +587,15 @@ export const ConstructionView: React.FC = () => {
           <button type="button" onClick={checkIntake} className="rounded-xl bg-[#1db947] px-4 py-2 font-extrabold text-white hover:brightness-110 cursor-pointer">
             Check Intake
           </button>
+          <button
+            type="button"
+            disabled={aiCndBusy}
+            onClick={() => void runAiCnd()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-violet-500 px-4 py-2 font-extrabold text-white hover:brightness-110 disabled:opacity-50 cursor-pointer"
+          >
+            {aiCndBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            AI C&amp;D Segregation &amp; XAI
+          </button>
         </div>
         {result && (
           <p
@@ -513,6 +609,11 @@ export const ConstructionView: React.FC = () => {
           >
             <ShieldAlert className="h-4 w-4 shrink-0" /> {result.state}: {result.note}
           </p>
+        )}
+        {aiCnd && (
+          <div className="mt-4">
+            <ExplainableAiPanel result={aiCnd} qtyKg={tonnes * 1000} compact />
+          </div>
         )}
       </section>
 

@@ -469,3 +469,32 @@ CREATE TABLE IF NOT EXISTS t2t_app_industries (
   active_lots INT NOT NULL DEFAULT 0,
   match_rate INT NOT NULL DEFAULT 95
 );
+
+CREATE TABLE IF NOT EXISTS t2t_app_ai_analyses (
+  id SERIAL PRIMARY KEY,
+  analysis_code TEXT UNIQUE NOT NULL,
+  domain TEXT NOT NULL DEFAULT 'segregation',
+  reference_id TEXT,
+  input_text TEXT NOT NULL DEFAULT '',
+  has_image BOOLEAN NOT NULL DEFAULT FALSE,
+  image_digest TEXT,
+  provider TEXT NOT NULL DEFAULT 'Local deterministic policy engine',
+  model TEXT NOT NULL DEFAULT 'policy-v2',
+  primary_label TEXT NOT NULL,
+  category_slug TEXT NOT NULL,
+  confidence DOUBLE PRECISION NOT NULL DEFAULT 0.75,
+  confidence_band TEXT NOT NULL DEFAULT 'medium',
+  policy_status TEXT NOT NULL DEFAULT 'Eligible to list',
+  safety_override BOOLEAN NOT NULL DEFAULT FALSE,
+  segregation JSONB NOT NULL DEFAULT '{}'::jsonb,
+  xai JSONB NOT NULL DEFAULT '{}'::jsonb,
+  price_estimate JSONB,
+  co2_saved_kg DOUBLE PRECISION NOT NULL DEFAULT 0,
+  human_feedback TEXT,
+  human_override_label TEXT,
+  human_notes TEXT,
+  feedback_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_t2t_ai_analyses_domain ON t2t_app_ai_analyses(domain, created_at DESC);

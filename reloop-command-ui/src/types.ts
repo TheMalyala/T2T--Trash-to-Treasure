@@ -59,6 +59,7 @@ export type AppTab =
   | 'scrap'
   | 'explore'
   | 'qr_ai'
+  | 'ai_lab'
   | 'requests'
   | 'plans'
   | 'traceability'

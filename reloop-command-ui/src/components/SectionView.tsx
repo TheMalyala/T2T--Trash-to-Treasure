@@ -10,6 +10,7 @@ import {
   MapPin,
   Plus,
   Search,
+  Sparkles,
   Star,
   Truck,
   User,
@@ -17,7 +18,8 @@ import {
   X,
 } from 'lucide-react';
 import { SECTION_META, WASTE_CATEGORIES, WASTE_CATEGORY_META } from '../data/reloopData';
-import { reloopApi } from '../services/api';
+import { reloopApi, type AiRecommendationDto } from '../services/api';
+import { ExplainableAiPanel } from './ExplainableAiPanel';
 import type {
   MarketplaceListing,
   MaterialCategory,
@@ -92,6 +94,8 @@ export const SectionView: React.FC<SectionViewProps> = ({
   const [requestQty, setRequestQty] = useState('');
   const [requestMessage, setRequestMessage] = useState('');
   const [requesting, setRequesting] = useState(false);
+  const [listingAi, setListingAi] = useState<AiRecommendationDto | null>(null);
+  const [listingAiBusy, setListingAiBusy] = useState(false);
 
   const loadListings = useCallback(async () => {
     setLoading(true);
@@ -137,6 +141,7 @@ export const SectionView: React.FC<SectionViewProps> = ({
     setRequestQty(String(selected.availableQuantityKg ?? selected.quantityKg));
     setRequestMessage('');
     setActionError(null);
+    setListingAi(null);
     if (selected.ownerId != null) {
       setProfileLoading(true);
       reloopApi
@@ -557,6 +562,43 @@ export const SectionView: React.FC<SectionViewProps> = ({
               )}
 
               <p className="mt-4 text-sm leading-relaxed text-white/75">{selected.description}</p>
+
+              {/* AI Segregation, Price & XAI Analysis for any listing */}
+              <div className="mt-4 space-y-2.5">
+                <button
+                  type="button"
+                  disabled={listingAiBusy}
+                  onClick={async () => {
+                    setListingAiBusy(true);
+                    try {
+                      const res = await reloopApi.classifyMaterial({
+                        title: selected.title,
+                        description: selected.description,
+                        categoryHint: selected.material,
+                        condition: selected.condition || 'Sorted',
+                        quantityKg: selected.availableQuantityKg ?? selected.quantityKg,
+                        grade: selected.grade || 'Sorted',
+                        domain: 'listing',
+                        referenceId: selected.id,
+                      });
+                      setListingAi(res);
+                    } finally {
+                      setListingAiBusy(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/40 bg-violet-500/15 px-3.5 py-2 text-xs font-extrabold text-violet-200 hover:bg-violet-500/25 disabled:opacity-50 cursor-pointer"
+                >
+                  {listingAiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  {listingAiBusy ? 'Running AI Analysis…' : 'AI Segregation & Explainable Check'}
+                </button>
+                {listingAi && (
+                  <ExplainableAiPanel
+                    result={listingAi}
+                    qtyKg={selected.availableQuantityKg ?? selected.quantityKg}
+                    compact
+                  />
+                )}
+              </div>
 
               <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/30 p-4 text-xs sm:grid-cols-3">
                 <div>

@@ -2,18 +2,28 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
+  Brain,
   ChartNoAxesCombined,
   CheckCircle2,
   ClipboardCheck,
   Download,
   FileText,
+  Loader2,
   Scale,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   TriangleAlert,
   Upload,
 } from 'lucide-react';
-import { reloopApi, type EvidenceEventDto } from '../services/api';
+import {
+  reloopApi,
+  type AiCalibrationDto,
+  type AiOpsBriefingDto,
+  type AiRecommendationDto,
+  type EvidenceEventDto,
+} from '../services/api';
+import { ExplainableAiPanel } from './ExplainableAiPanel';
 import { InspectionPanel, MunicipalReferralsPanel, AdminWorkflowPanel } from './WorkflowPanels';
 import { gate } from '../pilot/policy';
 import { entries, totals, verify } from '../pilot/finance';
@@ -42,6 +52,31 @@ export const QualityAssessmentView: React.FC = () => {
   const [digest, setDigest] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [photoErr, setPhotoErr] = useState<string | null>(null);
+  const [qualityMat, setQualityMat] = useState('plastic waste');
+  const [moisturePct, setMoisturePct] = useState(1.8);
+  const [qualityNotes, setQualityNotes] = useState('');
+  const [aiQuality, setAiQuality] = useState<AiRecommendationDto | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+
+  const runAiQuality = async () => {
+    setAiBusy(true);
+    try {
+      const res = await reloopApi.assessQualityAi({
+        materialSlug: qualityMat,
+        grossKg,
+        tareKg,
+        impurityBp,
+        uncertaintyBp,
+        moisturePct,
+        notes: qualityNotes,
+        photo: preview || undefined,
+        imageDigest: digest || undefined,
+      });
+      setAiQuality(res);
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const load = async () => {
     setPickups(await reloopApi.getPickups());
@@ -156,11 +191,56 @@ export const QualityAssessmentView: React.FC = () => {
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onPhoto} className="hidden" />
           </label>
         </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-[180px_140px_1fr_auto]">
+          <select
+            value={qualityMat}
+            onChange={(e) => setQualityMat(e.target.value)}
+            className="rounded-xl border border-white/15 bg-[#0b1214] px-3 py-2 text-white"
+          >
+            <option value="plastic waste">plastic waste</option>
+            <option value="carton waste">carton waste</option>
+            <option value="paper waste">paper waste</option>
+            <option value="metal scrap">metal scrap</option>
+            <option value="glass waste">glass waste</option>
+            <option value="organic waste">organic waste</option>
+            <option value="e-waste">e-waste</option>
+          </select>
+          <input
+            type="number"
+            step="0.1"
+            value={moisturePct}
+            onChange={(e) => setMoisturePct(Number(e.target.value) || 0)}
+            placeholder="Moisture %"
+            className="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white"
+          />
+          <input
+            value={qualityNotes}
+            onChange={(e) => setQualityNotes(e.target.value)}
+            placeholder="Sample notes (e.g. visible film, wet edge, scale SC-07)…"
+            className="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white"
+          />
+          <button
+            type="button"
+            disabled={aiBusy}
+            onClick={() => void runAiQuality()}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-violet-500 px-4 py-2 font-extrabold text-white hover:brightness-110 disabled:opacity-50 cursor-pointer"
+          >
+            {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            AI XAI Check
+          </button>
+        </div>
+
         {photoErr && <p className="mt-2 text-red-300">{photoErr}</p>}
         {preview && (
           <div className="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-black/30 p-3">
             <img src={preview} alt="Quality evidence" className="h-14 w-14 rounded-lg object-cover" />
             <p className="truncate font-mono text-[11px] text-white/70">SHA-256: {digest}</p>
+          </div>
+        )}
+        {aiQuality && (
+          <div className="mt-4">
+            <ExplainableAiPanel result={aiQuality} qtyKg={netKg || 1} compact />
           </div>
         )}
       </section>
@@ -473,9 +553,23 @@ export const AnalyticsView: React.FC = () => {
     referrals: number;
   } | null>(null);
 
+  const [cal, setCal] = useState<AiCalibrationDto | null>(null);
+  const [briefing, setBriefing] = useState<AiOpsBriefingDto | null>(null);
+  const [briefBusy, setBriefBusy] = useState(false);
+
   useEffect(() => {
     reloopApi.getAnalyticsSummary().then(setSummary).catch(() => undefined);
+    reloopApi.getAiCalibration().then(setCal).catch(() => undefined);
   }, []);
+
+  const runBriefing = async () => {
+    setBriefBusy(true);
+    try {
+      setBriefing(await reloopApi.getAiOpsBriefing());
+    } finally {
+      setBriefBusy(false);
+    }
+  };
 
   const w50 = wilson(48, 50) ?? [0, 0];
   const w2 = wilson(2, 2) ?? [0, 0];
@@ -563,15 +657,28 @@ export const AnalyticsView: React.FC = () => {
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-[#0d1417]/95 p-6 text-xs">
-          <h2 className="text-lg font-extrabold text-white">AI &amp; Calibration Metrics (Simulated)</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
+              <Brain className="h-5 w-5 text-violet-300" /> AI Calibration &amp; Oversight (Live DB)
+            </h2>
+            <button
+              type="button"
+              disabled={briefBusy}
+              onClick={() => void runBriefing()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-violet-500 px-3 py-1.5 text-[11px] font-extrabold text-white hover:brightness-110 disabled:opacity-50 cursor-pointer"
+            >
+              {briefBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+              Generate AI Briefing
+            </button>
+          </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {[
-              ['ECE', '0.042'],
-              ['Brier', '0.089'],
-              ['Macro F1', '0.88'],
-              ['Recall', '0.91'],
-              ['Abstention', '14%'],
-              ['Review κ', '0.82'],
+              ['Total AI Scans', cal ? String(cal.total) : '—'],
+              ['Gemini Calls', cal ? String(cal.geminiCount) : '—'],
+              ['Avg Conf.', cal ? `${Math.round(cal.avgConfidence * 100)}%` : '—'],
+              ['Human Agree', cal?.agreementRate != null ? `${Math.round(cal.agreementRate * 100)}%` : '—'],
+              ['Abstention', cal ? `${Math.round(cal.abstentionRate * 100)}%` : '—'],
+              ['Safety Overrides', cal ? String(cal.safetyOverrides) : '—'],
             ].map(([k, v]) => (
               <div key={k} className="rounded-xl border border-white/10 bg-black/30 p-3">
                 <p className="text-[10px] text-white/45 uppercase">{k}</p>
@@ -579,12 +686,57 @@ export const AnalyticsView: React.FC = () => {
               </div>
             ))}
           </div>
-          <svg viewBox="0 0 240 90" className="mt-4 w-full rounded-xl border border-white/10 bg-black/30 p-2" role="img" aria-label="AI reliability curve close to ideal diagonal">
-            <line x1="15" y1="80" x2="225" y2="10" stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
-            <polyline fill="none" stroke="#1db947" strokeWidth="2.5" points="15,78 58,64 100,49 142,36 184,24 225,13" />
-          </svg>
+          {cal && (
+            <div className="mt-4 space-y-2">
+              <p className="text-[10px] font-bold tracking-wider text-white/45 uppercase">
+                Live Confidence Distribution
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {cal.confidenceBins.map((b) => {
+                  const pct = cal.total ? Math.round((b.count / cal.total) * 100) : 0;
+                  return (
+                    <div key={b.label} className="rounded-lg border border-white/10 bg-black/30 p-2 text-center">
+                      <div className="mx-auto flex h-12 w-full items-end justify-center rounded bg-white/[0.04] p-1">
+                        <div className="w-full rounded-sm bg-violet-400" style={{ height: `${Math.max(6, pct)}%` }} />
+                      </div>
+                      <p className="mt-1 text-[10px] text-white/60">{b.label}</p>
+                      <p className="font-mono text-[10px] font-bold text-white">{b.count}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
       </div>
+
+      {briefing && (
+        <section className="rounded-2xl border border-violet-400/30 bg-violet-500/[0.07] p-6 text-xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-extrabold tracking-wider text-violet-300 uppercase">
+                {briefing.provider} · Risk Score {briefing.riskScore}/100 ({briefing.riskLevel.toUpperCase()})
+              </p>
+              <h3 className="mt-0.5 text-base font-extrabold text-white">{briefing.headline}</h3>
+            </div>
+            <span className="font-mono text-[10px] text-white/50">
+              {new Date(briefing.generatedAt).toLocaleString()}
+            </span>
+          </div>
+          <div className="grid gap-2.5 md:grid-cols-3">
+            {briefing.findings.map((f, i) => (
+              <div key={i} className="rounded-xl border border-white/10 bg-black/30 p-3">
+                <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${f.severity === 'critical' ? 'bg-red-500/20 text-red-300' : f.severity === 'warn' ? 'bg-amber-500/20 text-amber-200' : 'bg-sky-500/15 text-sky-300'}`}>
+                  {f.severity}
+                </span>
+                <p className="mt-1.5 font-extrabold text-white">{f.title}</p>
+                <p className="mt-0.5 text-white/65">{f.evidence}</p>
+                <p className="mt-1 text-emerald-300">→ {f.recommendation}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

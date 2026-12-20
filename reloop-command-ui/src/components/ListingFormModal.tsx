@@ -183,6 +183,8 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
         description: description.trim(),
         categoryHint: material,
         condition: condition.trim() || 'sorted',
+        quantityKg: Number(qty) || 100,
+        domain: 'listing',
       });
       setAiResult(res);
       setAppliedAi(false);
@@ -191,6 +193,16 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
     } finally {
       setClassifying(false);
     }
+  };
+
+  const applyAiPrice = async () => {
+    const est = await reloopApi.estimatePrice({
+      categorySlug: aiResult?.categorySlug || material,
+      quantityKg: Number(qty) || 100,
+      grade: 'Sorted',
+    });
+    if (priceType === 'free') setPriceType('fixed');
+    setPrice(String(est.recommendedPricePerKg));
   };
 
   const applyAiSuggestion = () => {
@@ -436,14 +448,35 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
                       </p>
                     )}
                     <p className="mt-1.5 text-white/60">{aiResult.rationale}</p>
-                    <button
-                      type="button"
-                      onClick={applyAiSuggestion}
-                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-violet-500 px-3 py-1.5 text-[11px] font-extrabold text-white hover:brightness-110 cursor-pointer"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {appliedAi ? 'Suggestion Applied' : 'Apply Suggestion'}
-                    </button>
+                    {aiResult.segregation && (
+                      <div className="mt-2 flex flex-wrap gap-1.5 text-[10px]">
+                        <span className="rounded-full bg-sky-500/20 px-2 py-0.5 font-bold text-sky-200">
+                          {aiResult.segregation.binColor} Bin · {aiResult.segregation.resinOrCode}
+                        </span>
+                        {aiResult.priceEstimate && (
+                          <span className="rounded-full bg-amber-500/20 px-2 py-0.5 font-bold text-amber-200">
+                            Fair rate: ₹{aiResult.priceEstimate.recommendedPricePerKg}/kg (₹{aiResult.priceEstimate.minPricePerKg}–₹{aiResult.priceEstimate.maxPricePerKg})
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={applyAiSuggestion}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-violet-500 px-3 py-1.5 text-[11px] font-extrabold text-white hover:brightness-110 cursor-pointer"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {appliedAi ? 'Suggestion Applied' : 'Apply Suggestion'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void applyAiPrice()}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/25 cursor-pointer"
+                      >
+                        AI Suggest Fair Price
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

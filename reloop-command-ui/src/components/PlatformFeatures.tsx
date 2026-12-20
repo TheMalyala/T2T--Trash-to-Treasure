@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowUpRight,
   BookOpen,
+  Brain,
   Building2,
   ChartNoAxesCombined,
   ClipboardCheck,
@@ -42,6 +43,14 @@ const FEATURE_GROUPS: Array<{
     title: 'Core Operations & Field Tools',
     subtitle: 'Verification, custody handovers, pickup dispatch, and bulk intake screening.',
     items: [
+      {
+        tab: 'ai_lab',
+        title: 'AI Waste Lab & XAI',
+        desc: 'Gemini 3.5 Flash-Lite vision waste recognition, Blue/Green/Red/Black bin segregation, feature attributions, counterfactuals, and human-in-the-loop audit log.',
+        badge: 'New · AI',
+        icon: Brain,
+        accent: 'text-violet-300 bg-violet-500/15 border-violet-400/35',
+      },
       {
         tab: 'qr_ai',
         title: 'QR & AI Scan',

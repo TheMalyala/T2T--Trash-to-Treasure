@@ -142,19 +142,158 @@ export interface AuthResponseDto {
   user: AuthUser & { phone?: string; status?: string; createdAt?: string };
 }
 
+export interface AiDetectedItem {
+  label: string;
+  categorySlug: string;
+  sharePct: number;
+  binColor: 'Blue' | 'Green' | 'Red' | 'Black' | string;
+  recyclable: boolean | 'specialist';
+  action: string;
+  visualCue: string;
+}
+
+export interface AiSegregationDto {
+  binColor: 'Blue' | 'Green' | 'Red' | 'Black' | string;
+  binName: string;
+  resinOrCode: string;
+  recyclable: boolean | 'specialist';
+  detectedItems: AiDetectedItem[];
+  preparationSteps: string[];
+  contaminationRisks: string[];
+  safetyWarnings: string[];
+}
+
+export interface AiFeatureAttribution {
+  feature: string;
+  kind: 'visual' | 'keyword' | 'policy' | 'metric' | 'uncertainty';
+  impact: number;
+  direction: 'supports' | 'opposes' | 'override';
+  explanation: string;
+}
+
+export interface AiXaiDto {
+  summary: string;
+  decisionTrace: Array<{ stage: string; status: 'done' | 'warn' | 'alert' | string; detail: string }>;
+  featureAttributions: AiFeatureAttribution[];
+  alternatives: Array<{ label: string; categorySlug: string; probability: number; whyNotChosen: string }>;
+  counterfactuals: Array<{ condition: string; newOutcome: string }>;
+  uncertaintyReasons: string[];
+  requiresHumanReview: boolean;
+  reviewReason: string;
+  humanNotice: string;
+}
+
 export interface AiRecommendationDto {
+  analysisId?: number;
+  analysisCode?: string;
   categorySlug: string;
   confidence: number;
+  confidenceBand?: 'high' | 'medium' | 'low' | string;
   primaryPath: string;
+  policyStatus?: string;
   rationale: string;
-  suggestedApplications: string[];
-  crossIndustryOpportunities: string[];
-  alternativeDestinations: string[];
+  suggestedApplications?: string[];
+  crossIndustryOpportunities?: string[];
+  alternativeDestinations?: string[];
   estimatedCo2SavedPerKg: number;
+  co2SavedKg?: number;
   recommendedSection?: string;
   suggestedName?: string;
   recoveryOptions?: string[];
   provider?: string;
+  model?: string;
+  safetyOverride?: boolean;
+  hasImage?: boolean;
+  segregation?: AiSegregationDto;
+  xai?: AiXaiDto;
+  priceEstimate?: AiPriceEstimateDto | null;
+  gateDecision?: string;
+  netKg?: number;
+  createdAt?: string;
+}
+
+export interface AiAnalysisRecordDto {
+  id: number;
+  analysisCode: string;
+  domain: string;
+  referenceId?: string | null;
+  inputText: string;
+  hasImage: boolean;
+  imageDigest?: string | null;
+  provider: string;
+  model: string;
+  primaryLabel: string;
+  categorySlug: string;
+  confidence: number;
+  confidenceBand: string;
+  policyStatus: string;
+  safetyOverride: boolean;
+  segregation: AiSegregationDto;
+  xai: AiXaiDto;
+  priceEstimate?: AiPriceEstimateDto | null;
+  co2SavedKg: number;
+  humanFeedback?: 'confirmed' | 'overridden' | 'escalated' | null;
+  humanOverrideLabel?: string | null;
+  humanNotes?: string | null;
+  feedbackAt?: string | null;
+  createdAt: string;
+}
+
+export interface AiCalibrationDto {
+  total: number;
+  geminiCount: number;
+  fallbackCount: number;
+  imageCount: number;
+  specialistCount: number;
+  safetyOverrides: number;
+  reviewedCount: number;
+  confirmedCount: number;
+  overriddenCount: number;
+  agreementRate: number | null;
+  avgConfidence: number;
+  abstentionRate: number;
+  byCategory: Array<{ category: string; label: string; count: number }>;
+  byDomain: Array<{ domain: string; count: number }>;
+  confidenceBins: Array<{ label: string; count: number }>;
+  hasGeminiConfigured: boolean;
+}
+
+export interface AiMatchExplainDto {
+  analysisCode: string;
+  requirementId: number;
+  requirementTitle: string;
+  categorySlug: string;
+  targetKg: number;
+  matchedKg: number;
+  fillPct: number;
+  provider: string;
+  summary: string;
+  poolingAdvice: string;
+  recommendedCollector: { name: string; vehicle: string; etaMin: number } | null;
+  candidates: Array<{
+    listingId: string;
+    title: string;
+    material: string;
+    seller: string;
+    distanceKm: number;
+    pricePerKg: number;
+    availableKg: number;
+    score: number;
+    eligible: boolean;
+    reasons: string[];
+    exclusions: string[];
+  }>;
+}
+
+export interface AiOpsBriefingDto {
+  riskLevel: 'low' | 'moderate' | 'high';
+  riskScore: number;
+  headline: string;
+  findings: Array<{ severity: 'info' | 'warn' | 'critical'; title: string; evidence: string; recommendation: string }>;
+  priorities: string[];
+  provider: string;
+  generatedAt: string;
+  snapshot: Record<string, number>;
 }
 
 export interface AiPriceEstimateDto {
@@ -522,8 +661,45 @@ export const reloopApi = {
   checkPhotoDigest: (digest: string, label: string) =>
     request<{ duplicate: boolean; firstSeenAt?: string }>('/photos/check-digest', { method: 'POST', body: JSON.stringify({ digest, label }) }),
 
-  classifyMaterial: (payload: { title: string; description?: string; categoryHint?: string; condition?: string }) =>
-    request<AiRecommendationDto>('/ai/classify', { method: 'POST', body: JSON.stringify(payload) }),
+  classifyMaterial: (payload: {
+    title: string;
+    description?: string;
+    categoryHint?: string;
+    condition?: string;
+    photo?: string;
+    imageDigest?: string;
+    quantityKg?: number;
+    grade?: string;
+    domain?: string;
+    referenceId?: string;
+  }) => request<AiRecommendationDto>('/ai/classify', { method: 'POST', body: JSON.stringify(payload) }),
+  getAiAnalyses: (params?: { domain?: string; policyStatus?: string; limit?: number }) => {
+    const sp = new URLSearchParams();
+    if (params?.domain) sp.set('domain', params.domain);
+    if (params?.policyStatus) sp.set('policyStatus', params.policyStatus);
+    if (params?.limit != null) sp.set('limit', String(params.limit));
+    return request<AiAnalysisRecordDto[]>(`/ai/analyses${sp.toString() ? `?${sp}` : ''}`);
+  },
+  submitAiFeedback: (id: number, payload: { decision: 'confirmed' | 'overridden' | 'escalated'; overrideLabel?: string; notes?: string }) =>
+    request<AiAnalysisRecordDto>(`/ai/analyses/${id}/feedback`, { method: 'POST', body: JSON.stringify(payload) }),
+  getAiCalibration: () => request<AiCalibrationDto>('/ai/calibration'),
+  assessQualityAi: (payload: {
+    materialSlug: string;
+    grossKg: number;
+    tareKg: number;
+    impurityBp: number;
+    uncertaintyBp: number;
+    moisturePct?: number;
+    notes?: string;
+    photo?: string;
+    imageDigest?: string;
+    referenceId?: string;
+  }) => request<AiRecommendationDto>('/ai/quality-assess', { method: 'POST', body: JSON.stringify(payload) }),
+  explainMatchAi: (requirementId?: number) =>
+    request<AiMatchExplainDto>('/ai/match-explain', { method: 'POST', body: JSON.stringify({ requirementId }) }),
+  assessCndAi: (payload: { tonnes: number; purityPct: number; soilPct: number; metalPct: number; hazardFlag: boolean; notes?: string; photo?: string }) =>
+    request<AiRecommendationDto>('/ai/cnd-assess', { method: 'POST', body: JSON.stringify(payload) }),
+  getAiOpsBriefing: () => request<AiOpsBriefingDto>('/ai/ops-briefing', { method: 'POST' }),
   estimatePrice: (payload: { categorySlug: string; quantityKg: number; grade?: string }) =>
     request<AiPriceEstimateDto>('/ai/estimate-price', { method: 'POST', body: JSON.stringify(payload) }),
 

@@ -16,7 +16,7 @@ type PageRoute =
   | { page: 'app'; tab: AppTab };
 
 const VALID_TABS: AppTab[] = [
-  'marketplace', 'repair', 'biowaste', 'scrap', 'explore', 'qr_ai',
+  'marketplace', 'repair', 'biowaste', 'scrap', 'explore', 'qr_ai', 'ai_lab',
   'requests', 'plans', 'traceability', 'construction', 'orders',
   'quality', 'console', 'ledger', 'analytics', 'cases', 'legal', 'dashboard',
 ];

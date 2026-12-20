@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   BookOpen,
+  Brain,
   Building2,
   ChartNoAxesCombined,
   ChevronDown,
@@ -43,6 +44,7 @@ import { RepairRecycleView } from './RepairRecycleView';
 import { ScrapCollectionView } from './ScrapCollectionView';
 import { TraceabilityView } from './TraceabilityView';
 import { QrAiView } from './QrAiView';
+import { AiWasteLabView } from './AiWasteLabView';
 import {
   ConstructionView,
   ExploreHeatmapView,
@@ -87,6 +89,7 @@ const SIDEBAR_GROUPS: Array<{
   {
     title: 'Operations',
     items: [
+      { id: 'ai_lab', label: 'AI Waste Lab & XAI', icon: Brain },
       { id: 'qr_ai', label: 'QR & AI Scan', icon: ScanLine },
       { id: 'traceability', label: 'Live Tracking', icon: Route },
       { id: 'scrap', label: 'Scrap Collection', icon: Truck },
@@ -638,6 +641,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             />
           )}
           {activeTab === 'explore' && <ExploreHeatmapView />}
+          {activeTab === 'ai_lab' && <AiWasteLabView onNavigate={handleTabChange} />}
           {activeTab === 'qr_ai' && <QrAiView onNavigate={handleTabChange} />}
           {activeTab === 'requests' && <RequestsView />}
           {activeTab === 'plans' && <PlansView />}

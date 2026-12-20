@@ -3,6 +3,15 @@ import cors from 'cors';
 import crypto from 'node:crypto';
 import { applySchema, getGeminiKey, logEvent, pool, query } from './db.js';
 import { resetAndSeed, seedIfEmpty } from './seed.js';
+import {
+  analyzeWaste,
+  assessQuality,
+  estimatePrice,
+  explainMatches,
+  generateOpsBriefing,
+  slugFor as aiSlugFor,
+  WASTE_META,
+} from './aiEngine.js';
 
 const PORT = Number(process.env.PORT || 4000);
 const app = express();
@@ -869,77 +878,339 @@ app.post('/api/photos/check-digest', asyncRoute(async (req, res) => {
 }));
 
 // =========================================================================
-// AI Classifier & Price Estimator (logs every real screening!)
+// Explainable AI Waste Segregation, Recognition & Domain Assistants
 // =========================================================================
+function mapAiAnalysis(r) {
+  return {
+    id: r.id,
+    analysisCode: r.analysis_code,
+    domain: r.domain,
+    referenceId: r.reference_id,
+    inputText: r.input_text,
+    hasImage: r.has_image,
+    imageDigest: r.image_digest,
+    provider: r.provider,
+    model: r.model,
+    primaryLabel: r.primary_label,
+    categorySlug: r.category_slug,
+    confidence: Number(r.confidence),
+    confidenceBand: r.confidence_band,
+    policyStatus: r.policy_status,
+    safetyOverride: r.safety_override,
+    segregation: r.segregation ?? {},
+    xai: r.xai ?? {},
+    priceEstimate: r.price_estimate ?? null,
+    co2SavedKg: Number(r.co2_saved_kg || 0),
+    humanFeedback: r.human_feedback,
+    humanOverrideLabel: r.human_override_label,
+    humanNotes: r.human_notes,
+    feedbackAt: r.feedback_at,
+    createdAt: r.created_at,
+  };
+}
+
 app.post('/api/ai/classify', asyncRoute(async (req, res) => {
-  const text = `${req.body?.title || ''} ${req.body?.description || ''} ${req.body?.categoryHint || ''}`.trim();
-  const local = classifyLocal(text);
-  let name = local.name;
-  let policy = local.policy;
-  let rationale = local.reason;
-  let provider = 'Local deterministic policy engine';
+  const b = req.body ?? {};
+  const text = `${b.title || ''} ${b.description || ''} ${b.categoryHint || ''}`.trim();
+  const qty = Math.max(1, Number(b.quantityKg || 100));
+  const grade = String(b.grade || 'Sorted');
+  const domain = String(b.domain || 'segregation');
+  const referenceId = b.referenceId ? String(b.referenceId) : null;
+  const imageDigest = b.imageDigest ? String(b.imageDigest) : null;
+  const photo = b.photo || null;
 
-  const gemKey = getGeminiKey();
-  if (gemKey && text) {
-    try {
-      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', {
-        method: 'POST',
-        headers: { 'x-goog-api-key': gemKey, 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: `Classify this waste item concisely in JSON {"material":"...","reason":"..."}: ${text}` }] }],
-          generationConfig: { responseMimeType: 'application/json' },
-        }),
-      });
-      if (resp.ok) {
-        const parsed = JSON.parse((await resp.json()).candidates[0].content.parts.map((p) => p.text).join(''));
-        if (parsed.material && local.policy !== 'Route to specialist') {
-          name = parsed.material;
-          rationale = parsed.reason || rationale;
-          provider = 'Gemini API';
-        }
-      }
-    } catch {
-      // Keep local policy engine result
-    }
-  }
+  const result = await analyzeWaste({ text, photo, quantityKg: qty, grade, condition: String(b.condition || 'Sorted') });
+  const code = `AI-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`;
+  const co2Total = Math.round(result.estimatedCo2SavedPerKg * qty);
 
-  const slug = slugFor(name);
-  const restricted = policy === 'Route to specialist';
-  await logEvent('ai.screened', 'ai_screening', null, slug.toUpperCase().replace(/\s+/g, '-'), `AI screened "${text.slice(0, 80)}" -> ${name} (${policy})`);
+  const { rows } = await query(
+    `INSERT INTO t2t_app_ai_analyses (
+      analysis_code, domain, reference_id, input_text, has_image, image_digest,
+      provider, model, primary_label, category_slug, confidence, confidence_band,
+      policy_status, safety_override, segregation, xai, price_estimate, co2_saved_kg
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16::jsonb,$17::jsonb,$18)
+    RETURNING *`,
+    [
+      code, domain, referenceId, text || '(image upload)', result.hasImage, imageDigest,
+      result.provider, result.model, result.suggestedName, result.categorySlug,
+      result.confidence, result.confidenceBand, result.primaryPath, result.safetyOverride,
+      JSON.stringify(result.segregation), JSON.stringify(result.xai),
+      JSON.stringify(result.priceEstimate), co2Total,
+    ],
+  );
+
+  await logEvent(
+    'ai.screened',
+    'ai_analysis',
+    rows[0].id,
+    code,
+    `[${domain}] ${result.provider}: "${(text || 'image').slice(0, 60)}" -> ${result.suggestedName} (${result.primaryPath}, ${Math.round(result.confidence * 100)}%)`,
+    { hasImage: result.hasImage, binColor: result.segregation.binColor, safetyOverride: result.safetyOverride },
+  );
+
   res.json({
-    categorySlug: slug,
-    confidence: restricted ? 0.94 : name === 'Mixed pile' ? 0.42 : 0.87,
-    primaryPath: policy,
-    rationale,
-    suggestedApplications: restricted ? ['Authorised hazardous handler pickup', 'Form 1 manifest tracking'] : ['Industrial recycling feedstock', 'Reuse & pooling'],
-    crossIndustryOpportunities: restricted ? ['GHMC Authorised E-Waste Desk'] : ['Packaging mills', 'Composite molding'],
-    alternativeDestinations: restricted ? ['Civic Zone 4 Specialist Drop Point'] : ['Begumpet (D1)', 'Secunderabad (D2)'],
-    estimatedCo2SavedPerKg: co2For(slug),
-    recommendedSection: restricted ? 'scrap_waste' : slug === 'organic waste' ? 'bio_waste' : 'buy_sell',
-    suggestedName: name,
-    recoveryOptions: restricted ? ['Specialist Referral Only'] : ['Direct Reuse', 'Mechanical Recycling'],
-    provider,
+    ...result,
+    analysisId: rows[0].id,
+    analysisCode: code,
+    policyStatus: result.primaryPath,
+    co2SavedKg: co2Total,
+    createdAt: rows[0].created_at,
   });
 }));
 
-app.post('/api/ai/estimate-price', (req, res) => {
-  const slug = slugFor(req.body?.categorySlug);
-  const qty = Number(req.body?.quantityKg || 0);
-  const grade = String(req.body?.grade || 'Sorted');
-  const base = META[slug]?.avgRatePerKg ?? 12;
-  const mult = grade === 'Grade A' ? 1.15 : grade === 'Baled' ? 1.05 : grade === 'Grade B' ? 0.9 : 1;
-  const rec = Math.round(base * mult * 10) / 10;
+app.get('/api/ai/analyses', asyncRoute(async (req, res) => {
+  const { domain, policyStatus, limit = '40' } = req.query;
+  const clauses = [];
+  const params = [];
+  if (domain && domain !== 'all') { params.push(String(domain)); clauses.push(`domain = $${params.length}`); }
+  if (policyStatus && policyStatus !== 'all') { params.push(String(policyStatus)); clauses.push(`policy_status = $${params.length}`); }
+  params.push(Math.min(100, Math.max(1, Number(limit) || 40)));
+  const { rows } = await query(
+    `SELECT * FROM t2t_app_ai_analyses ${clauses.length ? 'WHERE ' + clauses.join(' AND ') : ''} ORDER BY created_at DESC LIMIT $${params.length}`,
+    params,
+  );
+  res.json(rows.map(mapAiAnalysis));
+}));
+
+app.post('/api/ai/analyses/:id/feedback', asyncRoute(async (req, res) => {
+  const id = Number(req.params.id);
+  const { decision = 'confirmed', overrideLabel = null, notes = '' } = req.body ?? {};
+  const allowed = ['confirmed', 'overridden', 'escalated'];
+  const fb = allowed.includes(decision) ? decision : 'confirmed';
+  const { rows } = await query(
+    `UPDATE t2t_app_ai_analyses
+     SET human_feedback=$1, human_override_label=$2, human_notes=$3, feedback_at=NOW()
+     WHERE id=$4 RETURNING *`,
+    [fb, overrideLabel || null, notes || null, id],
+  );
+  if (!rows[0]) return res.status(404).json({ error: 'Analysis not found' });
+  await logEvent(
+    `ai.feedback_${fb}`,
+    'ai_analysis',
+    id,
+    rows[0].analysis_code,
+    `Human ${fb} AI analysis ${rows[0].analysis_code}${overrideLabel ? ` -> ${overrideLabel}` : ''}${notes ? ` (${notes})` : ''}`,
+  );
+  res.json(mapAiAnalysis(rows[0]));
+}));
+
+app.get('/api/ai/calibration', asyncRoute(async (_req, res) => {
+  const { rows } = await query('SELECT domain, provider, category_slug, confidence, policy_status, safety_override, has_image, human_feedback FROM t2t_app_ai_analyses');
+  const total = rows.length;
+  const geminiCount = rows.filter((r) => String(r.provider).toLowerCase().includes('gemini')).length;
+  const imageCount = rows.filter((r) => r.has_image).length;
+  const specialistCount = rows.filter((r) => r.policy_status === 'Route to specialist').length;
+  const safetyOverrides = rows.filter((r) => r.safety_override).length;
+  const reviewed = rows.filter((r) => r.human_feedback);
+  const confirmed = reviewed.filter((r) => r.human_feedback === 'confirmed' || r.human_feedback === 'escalated').length;
+  const overridden = reviewed.filter((r) => r.human_feedback === 'overridden').length;
+  const avgConfidence = total ? Number((rows.reduce((a, r) => a + Number(r.confidence || 0), 0) / total).toFixed(2)) : 0;
+  const agreementRate = reviewed.length ? Number((confirmed / reviewed.length).toFixed(2)) : null;
+
+  const byCat = {};
+  const byDomain = {};
+  for (const r of rows) {
+    byCat[r.category_slug] = (byCat[r.category_slug] || 0) + 1;
+    byDomain[r.domain] = (byDomain[r.domain] || 0) + 1;
+  }
+  const bins = [
+    { label: '0–50%', count: rows.filter((r) => Number(r.confidence) < 0.5).length },
+    { label: '50–70%', count: rows.filter((r) => Number(r.confidence) >= 0.5 && Number(r.confidence) < 0.7).length },
+    { label: '70–85%', count: rows.filter((r) => Number(r.confidence) >= 0.7 && Number(r.confidence) < 0.85).length },
+    { label: '85–100%', count: rows.filter((r) => Number(r.confidence) >= 0.85).length },
+  ];
+
   res.json({
-    categorySlug: slug,
-    grade,
-    quantityKg: qty,
-    recommendedPricePerKg: rec,
-    minPricePerKg: Math.round(rec * 0.85 * 10) / 10,
-    maxPricePerKg: Math.round(rec * 1.18 * 10) / 10,
-    estimatedTotalValue: Math.round(rec * qty),
-    basis: 'Hyderabad pilot corridor reference rates',
+    total,
+    geminiCount,
+    fallbackCount: total - geminiCount,
+    imageCount,
+    specialistCount,
+    safetyOverrides,
+    reviewedCount: reviewed.length,
+    confirmedCount: confirmed,
+    overriddenCount: overridden,
+    agreementRate,
+    avgConfidence,
+    abstentionRate: total ? Number((rows.filter((r) => Number(r.confidence) < 0.72 || r.policy_status === 'Hold').length / total).toFixed(2)) : 0,
+    byCategory: Object.entries(byCat).map(([category, count]) => ({ category, label: WASTE_META[category]?.label || category, count })),
+    byDomain: Object.entries(byDomain).map(([domain, count]) => ({ domain, count })),
+    confidenceBins: bins,
+    hasGeminiConfigured: Boolean(getGeminiKey()),
   });
+}));
+
+app.post('/api/ai/quality-assess', asyncRoute(async (req, res) => {
+  const b = req.body ?? {};
+  const result = await assessQuality({
+    materialSlug: b.materialSlug || 'plastic waste',
+    grossKg: Number(b.grossKg || 0),
+    tareKg: Number(b.tareKg || 0),
+    impurityBp: Number(b.impurityBp || 0),
+    uncertaintyBp: Number(b.uncertaintyBp || 0),
+    moisturePct: Number(b.moisturePct || 0),
+    notes: String(b.notes || ''),
+    photo: b.photo || null,
+  });
+  const code = `AIQ-${Date.now().toString().slice(-6)}`;
+  const { rows } = await query(
+    `INSERT INTO t2t_app_ai_analyses (
+      analysis_code, domain, reference_id, input_text, has_image, image_digest,
+      provider, model, primary_label, category_slug, confidence, confidence_band,
+      policy_status, safety_override, segregation, xai, co2_saved_kg
+    ) VALUES ($1,'quality',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15::jsonb,0)
+    RETURNING *`,
+    [
+      code, b.referenceId || null, `${b.materialSlug} · ${b.impurityBp}±${b.uncertaintyBp} bp · ${b.notes || ''}`,
+      result.hasImage, b.imageDigest || null, result.provider, result.model,
+      result.primaryLabel, result.categorySlug, result.confidence, result.confidenceBand,
+      result.policyStatus, result.safetyOverride, JSON.stringify(result.segregation), JSON.stringify(result.xai),
+    ],
+  );
+  await logEvent('ai.quality_assessed', 'ai_analysis', rows[0].id, code, `AI Quality Check ${code}: ${result.gateDecision.toUpperCase()} (${b.impurityBp}±${b.uncertaintyBp} bp)`);
+  res.json({
+    analysisId: rows[0].id,
+    analysisCode: code,
+    categorySlug: result.categorySlug,
+    suggestedName: result.primaryLabel,
+    confidence: result.confidence,
+    confidenceBand: result.confidenceBand,
+    primaryPath: result.policyStatus,
+    policyStatus: result.policyStatus,
+    gateDecision: result.gateDecision,
+    netKg: result.netKg,
+    rationale: result.xai.summary,
+    provider: result.provider,
+    model: result.model,
+    safetyOverride: result.safetyOverride,
+    hasImage: result.hasImage,
+    segregation: result.segregation,
+    xai: result.xai,
+    estimatedCo2SavedPerKg: WASTE_META[result.categorySlug]?.co2Factor ?? 1.2,
+    co2SavedKg: Math.round((WASTE_META[result.categorySlug]?.co2Factor ?? 1.2) * result.netKg),
+  });
+}));
+
+app.post('/api/ai/match-explain', asyncRoute(async (req, res) => {
+  const reqId = Number(req.body?.requirementId);
+  const { rows: reqRows } = reqId
+    ? await query('SELECT * FROM t2t_app_requirements WHERE id = $1', [reqId])
+    : await query('SELECT * FROM t2t_app_requirements ORDER BY created_at DESC LIMIT 1');
+  if (!reqRows[0]) return res.status(404).json({ error: 'No buyer requirement found.' });
+  const [{ rows: listings }, { rows: collectors }] = await Promise.all([
+    query("SELECT * FROM t2t_app_listings WHERE status = 'active'"),
+    query('SELECT * FROM t2t_app_collectors'),
+  ]);
+  const explained = await explainMatches(reqRows[0], listings, collectors);
+  const code = `AIM-${Date.now().toString().slice(-6)}`;
+  await query(
+    `INSERT INTO t2t_app_ai_analyses (
+      analysis_code, domain, reference_id, input_text, has_image, provider, model,
+      primary_label, category_slug, confidence, confidence_band, policy_status, safety_override,
+      segregation, xai, co2_saved_kg
+    ) VALUES ($1,'matching',$2,$3,false,$4,'matcher-v1',$5,$6,0.88,'high','Eligible to list',false,'{}'::jsonb,$7::jsonb,0)`,
+    [code, `REQ-${reqRows[0].id}`, reqRows[0].title, explained.provider, `Match Plan · ${explained.fillPct}% filled`, aiSlugFor(reqRows[0].category_slug), JSON.stringify({ summary: explained.summary, poolingAdvice: explained.poolingAdvice })],
+  );
+  await logEvent('ai.match_explained', 'requirement', reqRows[0].id, code, `AI explained supplier matching for ${reqRows[0].title} (${explained.fillPct}% fill)`);
+  res.json({ analysisCode: code, ...explained });
+}));
+
+app.post('/api/ai/cnd-assess', asyncRoute(async (req, res) => {
+  const b = req.body ?? {};
+  const tonnes = Number(b.tonnes || 0);
+  const purityPct = Number(b.purityPct || 0);
+  const soilPct = Number(b.soilPct || 0);
+  const metalPct = Number(b.metalPct || 0);
+  const hazardFlag = Boolean(b.hazardFlag);
+  const notes = String(b.notes || '');
+  const state = hazardFlag ? 'Route to specialist' : purityPct < 92 || soilPct > 5 || metalPct > 5 ? 'Hold' : 'Eligible to list';
+  const result = await analyzeWaste({
+    text: `Construction & demolition rubble ${tonnes}t, inert purity ${purityPct}%, soil ${soilPct}%, metal ${metalPct}%, hazardFlag=${hazardFlag}. ${notes}`,
+    photo: b.photo || null,
+    quantityKg: Math.max(1, tonnes * 1000),
+    grade: purityPct >= 92 ? 'Grade A' : 'Grade B',
+    condition: hazardFlag ? 'Hazardous' : 'Bulk rubble',
+  });
+  const finalPolicy = hazardFlag ? 'Route to specialist' : state;
+  const code = `AICND-${Date.now().toString().slice(-5)}`;
+  const { rows } = await query(
+    `INSERT INTO t2t_app_ai_analyses (
+      analysis_code, domain, reference_id, input_text, has_image, provider, model,
+      primary_label, category_slug, confidence, confidence_band, policy_status, safety_override,
+      segregation, xai, co2_saved_kg
+    ) VALUES ($1,'cnd',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14::jsonb,$15)
+    RETURNING *`,
+    [
+      code, `CND-${tonnes}T`, `C&D ${tonnes}t · purity ${purityPct}% · soil ${soilPct}% · metal ${metalPct}%`,
+      result.hasImage, result.provider, result.model, `C&D Bulk Lot (${tonnes} t) · ${finalPolicy}`,
+      hazardFlag ? 'e-waste' : 'residual waste', result.confidence, result.confidenceBand,
+      finalPolicy, hazardFlag, JSON.stringify({ ...result.segregation, binColor: hazardFlag ? 'Red' : state === 'Hold' ? 'Black' : 'Blue', binName: hazardFlag ? 'Asbestos / Hazardous Specialist' : state === 'Hold' ? 'Quarantine Re-Sort Bay' : 'C&D Inert Aggregate Stream' }),
+      JSON.stringify({
+        ...result.xai,
+        featureAttributions: [
+          { feature: `Inert purity ${purityPct}% (min 92%)`, kind: 'metric', impact: purityPct >= 92 ? 85 : -70, direction: purityPct >= 92 ? 'supports' : 'opposes', explanation: purityPct >= 92 ? 'Meets recycled aggregate specification.' : 'Below 92% gate — triggers Hold.' },
+          { feature: `Soil ${soilPct}% / Metal ${metalPct}% (max 5%)`, kind: 'metric', impact: soilPct <= 5 && metalPct <= 5 ? 60 : -65, direction: soilPct <= 5 && metalPct <= 5 ? 'supports' : 'opposes', explanation: 'Elevated soil/rebar contaminates crushing plants.' },
+          ...(hazardFlag ? [{ feature: 'Asbestos / hazard flag active', kind: 'policy', impact: 100, direction: 'override', explanation: 'Blocks public listing; specialist abatement required.' }] : []),
+        ],
+      }),
+      Math.round(tonnes * 180),
+    ],
+  );
+  await logEvent('ai.cnd_assessed', 'ai_analysis', rows[0].id, code, `C&D AI check ${code}: ${finalPolicy} (${tonnes}t, purity ${purityPct}%)`);
+  res.json({
+    ...result,
+    analysisId: rows[0].id,
+    analysisCode: code,
+    primaryPath: finalPolicy,
+    policyStatus: finalPolicy,
+    safetyOverride: hazardFlag,
+    suggestedName: `C&D Bulk Lot (${tonnes} t)`,
+    segregation: { ...result.segregation, binColor: hazardFlag ? 'Red' : state === 'Hold' ? 'Black' : 'Blue' },
+    xai: {
+      ...result.xai,
+      featureAttributions: [
+        { feature: `Inert purity ${purityPct}% (min 92%)`, kind: 'metric', impact: purityPct >= 92 ? 85 : -70, direction: purityPct >= 92 ? 'supports' : 'opposes', explanation: purityPct >= 92 ? 'Meets recycled aggregate specification.' : 'Below 92% gate — triggers Hold.' },
+        { feature: `Soil ${soilPct}% / Metal ${metalPct}% (max 5%)`, kind: 'metric', impact: soilPct <= 5 && metalPct <= 5 ? 60 : -65, direction: soilPct <= 5 && metalPct <= 5 ? 'supports' : 'opposes', explanation: 'Elevated soil/rebar contaminates crushing plants.' },
+        ...(hazardFlag ? [{ feature: 'Asbestos / hazard flag active', kind: 'policy', impact: 100, direction: 'override', explanation: 'Blocks public listing; specialist abatement required.' }] : []),
+      ],
+    },
+    co2SavedKg: Math.round(tonnes * 180),
+  });
+}));
+
+app.post('/api/ai/ops-briefing', asyncRoute(async (_req, res) => {
+  const [l, ins, dis, ref, ev, apps, dig, aiRows] = await Promise.all([
+    query("SELECT COUNT(*)::int AS cnt, COALESCE(SUM(available_quantity_kg),0)::float AS kg FROM t2t_app_listings WHERE status='active'"),
+    query("SELECT COUNT(*)::int AS cnt, COUNT(*) FILTER (WHERE decision='hold')::int AS hold FROM t2t_app_inspections"),
+    query("SELECT COUNT(*) FILTER (WHERE status='open')::int AS cnt FROM t2t_app_disputes"),
+    query('SELECT COUNT(*)::int AS cnt FROM t2t_app_referrals'),
+    query('SELECT COUNT(*)::int AS cnt, COUNT(*) FILTER (WHERE event_type=\'photo.duplicate_detected\')::int AS dup, COUNT(*) FILTER (WHERE event_type LIKE \'%expired%\')::int AS qr FROM t2t_app_evidence_events'),
+    query("SELECT COUNT(*) FILTER (WHERE status='pending')::int AS cnt FROM t2t_app_role_applications"),
+    query('SELECT COUNT(*)::int AS cnt FROM t2t_app_photo_digests'),
+    query("SELECT COUNT(*)::int AS cnt, COUNT(*) FILTER (WHERE human_feedback='overridden')::int AS ovr FROM t2t_app_ai_analyses"),
+  ]);
+  const snapshot = {
+    activeListings: l.rows[0].cnt,
+    listedKg: l.rows[0].kg,
+    inspections: ins.rows[0].cnt,
+    heldInspections: ins.rows[0].hold,
+    openDisputes: dis.rows[0].cnt,
+    referrals: ref.rows[0].cnt,
+    events: ev.rows[0].cnt,
+    duplicatePhotos: ev.rows[0].dup,
+    qrAnomalies: ev.rows[0].qr,
+    pendingRoleApps: apps.rows[0].cnt,
+    photoDigests: dig.rows[0].cnt,
+    aiAnalyses: aiRows.rows[0].cnt,
+    aiOverrides: aiRows.rows[0].ovr,
+  };
+  const briefing = await generateOpsBriefing(snapshot);
+  await logEvent('ai.ops_briefing', 'ops_briefing', null, `BRIEF-${Date.now().toString().slice(-5)}`, briefing.headline);
+  res.json(briefing);
+}));
+
+app.post('/api/ai/estimate-price', (req, res) => {
+  res.json(estimatePrice(req.body?.categorySlug, req.body?.quantityKg, req.body?.grade));
 });
 
 // =========================================================================

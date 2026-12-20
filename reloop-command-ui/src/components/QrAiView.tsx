@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { reloopApi, type AiPriceEstimateDto, type AiRecommendationDto } from '../services/api';
 import { photo as stripAndHashPhoto } from '../pilot/photo';
-import { policyFor } from '../materials';
+import { ExplainableAiPanel } from './ExplainableAiPanel';
 import type { AppTab } from '../types';
 
 interface QrAiViewProps {
@@ -165,8 +165,12 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
       const rec = await reloopApi.classifyMaterial({
         title: itemText.trim() || 'Uploaded material sample',
         description: itemText.trim(),
-        ...(photoPreview ? { photo: photoPreview } : {}),
-      } as Parameters<typeof reloopApi.classifyMaterial>[0]);
+        photo: photoPreview || undefined,
+        imageDigest: photoDigest || undefined,
+        quantityKg: qtyKg,
+        grade,
+        domain: 'qr_ai',
+      });
       setAiResult(rec);
       const price = await reloopApi.estimatePrice({
         categorySlug: rec.categorySlug,
@@ -243,8 +247,6 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
       setBatchBusy(false);
     }
   };
-
-  const resultPolicy = aiResult ? policyFor(aiResult.suggestedName ?? '') : null;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -370,86 +372,29 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
           </form>
 
           {aiResult && (
-            <div className="mt-4 space-y-3 rounded-xl border border-white/12 bg-black/35 p-4 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="text-[10px] font-bold tracking-wider text-white/45 uppercase">
-                    {aiResult.provider || 'Screening result'}
-                  </span>
-                  <h3 className="text-base font-extrabold text-white">
-                    {aiResult.suggestedName || aiResult.categorySlug}
-                  </h3>
-                </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${
-                    resultPolicy === 'Route to specialist' || aiResult.primaryPath === 'Route to specialist'
-                      ? 'bg-red-500/20 text-red-300'
-                      : resultPolicy === 'Hold' || aiResult.primaryPath === 'Hold'
-                        ? 'bg-amber-500/20 text-amber-300'
-                        : 'bg-emerald-500/20 text-emerald-300'
-                  }`}
-                >
-                  {aiResult.primaryPath}
-                </span>
-              </div>
-
-              <p className="text-white/75">{aiResult.rationale}</p>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
-                  <p className="text-[10px] text-white/45 uppercase">Confidence</p>
-                  <p className="mt-0.5 font-extrabold text-white">{Math.round(aiResult.confidence * 100)}%</p>
-                </div>
-                <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
-                  <p className="text-[10px] text-white/45 uppercase">CO₂ Saved</p>
-                  <p className="mt-0.5 font-extrabold text-emerald-300">
-                    {Math.round(aiResult.estimatedCo2SavedPerKg * qtyKg)} kg
-                  </p>
-                </div>
-                <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
-                  <p className="text-[10px] text-white/45 uppercase">Est. Value</p>
-                  <p className="mt-0.5 font-extrabold text-[#f7c552]">
-                    {priceResult ? `₹${priceResult.estimatedTotalValue.toLocaleString()}` : '—'}
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-[11px] text-white/50">
-                Bounding region: Unavailable · Human authority required for final acceptance or hazardous routing.
-              </p>
-
-              {referralCreated ? (
-                <p className="flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 font-bold text-emerald-200">
+            <div className="mt-4 space-y-2">
+              <ExplainableAiPanel
+                result={{
+                  ...aiResult,
+                  priceEstimate: aiResult.priceEstimate ?? priceResult ?? null,
+                }}
+                qtyKg={qtyKg}
+                compact
+                onCreateReferral={() => void handleCreateReferralFromAi()}
+                onOpenListing={() => onNavigate('marketplace')}
+              />
+              {referralCreated && (
+                <p className="flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-200">
                   <CheckCircle2 className="h-4 w-4" /> Specialist referral {referralCreated} created (zero public trade).
                 </p>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {aiResult.primaryPath === 'Route to specialist' ? (
-                    <button
-                      type="button"
-                      onClick={() => void handleCreateReferralFromAi()}
-                      className="rounded-lg bg-red-500/20 px-3 py-2 font-extrabold text-red-200 hover:bg-red-500/30 cursor-pointer"
-                    >
-                      Create Specialist Municipal Referral
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('marketplace')}
-                      className="rounded-lg bg-[#1db947] px-3 py-2 font-extrabold text-white hover:brightness-110 cursor-pointer"
-                    >
-                      Proceed to Buy / Sell Listing
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('quality')}
-                    className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-bold text-white/80 hover:bg-white/10 cursor-pointer"
-                  >
-                    Open Quality Assessment
-                  </button>
-                </div>
               )}
+              <button
+                type="button"
+                onClick={() => onNavigate('ai_lab')}
+                className="text-[11px] font-bold text-violet-300 underline hover:text-violet-200 cursor-pointer"
+              >
+                Open full AI Waste Lab &amp; XAI Audit History →
+              </button>
             </div>
           )}
         </section>
