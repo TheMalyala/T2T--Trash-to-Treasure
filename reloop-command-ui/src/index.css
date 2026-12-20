@@ -279,10 +279,18 @@ html.light .text-slate-200 {
   color: #334155;
 }
 
-/* Keep solid green / orange accent buttons crisp white text in light mode */
+/* Keep solid accent buttons & dark badges crisp white text in light mode */
 html.light .bg-\[\#1db947\],
+html.light .bg-\[\#0b3b1e\],
 html.light .bg-\[\#ff6a1a\],
-html.light .bg-amber-500 {
+html.light .bg-amber-500,
+html.light .bg-violet-500,
+html.light .bg-violet-600,
+html.light .bg-\[\#1db947\] .text-white,
+html.light .bg-\[\#0b3b1e\] .text-white,
+html.light .bg-\[\#1db947\] span,
+html.light .bg-\[\#0b3b1e\] span,
+html.light .bg-violet-600 span {
   color: #ffffff !important;
 }
 
