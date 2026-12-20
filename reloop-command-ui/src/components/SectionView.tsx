@@ -75,7 +75,7 @@ export const SectionView: React.FC<SectionViewProps> = ({
   compact = false,
 }) => {
   const meta = SECTION_META[section];
-  const { lang } = useUiPreferences();
+  const { lang, t } = useUiPreferences();
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -279,7 +279,7 @@ export const SectionView: React.FC<SectionViewProps> = ({
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1db947] to-[#15983a] px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/50 transition hover:brightness-110 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>{CREATE_LABEL[section]}</span>
+            <span>{t(CREATE_LABEL[section])}</span>
           </button>
         </div>
       )}
@@ -359,7 +359,7 @@ export const SectionView: React.FC<SectionViewProps> = ({
               onClick={() => setShowForm(true)}
               className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#1db947] px-3.5 py-1.5 text-[11px] font-extrabold text-white hover:brightness-110 cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5" /> {CREATE_LABEL[section]}
+              <Plus className="h-3.5 w-3.5" /> {t(CREATE_LABEL[section])}
             </button>
           )}
         </div>

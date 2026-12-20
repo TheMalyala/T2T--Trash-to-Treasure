@@ -26,7 +26,7 @@ interface QrAiViewProps {
 }
 
 export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
-  const { lang } = useUiPreferences();
+  const { lang, t } = useUiPreferences();
   // === AI Waste Screening State ===
   const [itemText, setItemText] = useState('');
   const [grade, setGrade] = useState<'Grade A' | 'Grade B' | 'Baled' | 'Sorted'>('Sorted');
@@ -258,7 +258,7 @@ export const QrAiView: React.FC<QrAiViewProps> = ({ onNavigate }) => {
           <ScanLine className="h-3.5 w-3.5" /> QR &amp; AI Screening Workbench
         </span>
         <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-          QR Handovers &amp; AI Material Screening
+          {t('QR Handovers & AI Material Screening')}
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-white/65">
           Classify waste with local policy guardrails (and optional Gemini via <code>/pilot-sort</code>), strip EXIF metadata with SHA-256 hashing, issue short-lived single-use handover QR codes, and manage batch custody transfers.

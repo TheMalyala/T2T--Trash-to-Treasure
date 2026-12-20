@@ -204,7 +204,7 @@ export const PlatformFeatures: React.FC<PlatformFeaturesProps> = ({ onOpenFeatur
             {t('Every tool, one click away')}
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm text-white/60">
-            Jump straight into QR &amp; AI screening, Quality Assessment, Policy Library, live maps, pooling, security watchdogs, or role dashboards — no login wall required.
+            {t('Jump straight into QR & AI screening, Quality Assessment, Policy Library, live maps, pooling, security watchdogs, or role dashboards — no login wall required.')}
           </p>
         </div>
         <button
@@ -221,7 +221,7 @@ export const PlatformFeatures: React.FC<PlatformFeaturesProps> = ({ onOpenFeatur
         {FEATURE_GROUPS.map((group) => (
           <div key={group.title}>
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-3">
-              <h3 className="text-lg font-extrabold text-white">{group.title}</h3>
+              <h3 className="text-lg font-extrabold text-white">{t(group.title)}</h3>
               <p className="text-xs text-white/50">{group.subtitle}</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -248,7 +248,7 @@ export const PlatformFeatures: React.FC<PlatformFeaturesProps> = ({ onOpenFeatur
                           <ArrowUpRight className="h-4 w-4 text-white/35 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-300" />
                         </div>
                       </div>
-                      <h4 className="mt-4 text-base font-extrabold text-white">{item.title}</h4>
+                      <h4 className="mt-4 text-base font-extrabold text-white">{t(item.title)}</h4>
                       <p className="mt-1.5 text-xs leading-relaxed text-white/60">{item.desc}</p>
                     </div>
                   </button>

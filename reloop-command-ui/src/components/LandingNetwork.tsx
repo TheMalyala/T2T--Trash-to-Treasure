@@ -18,6 +18,7 @@ import {
   NETWORK_ROUTES,
   WASTE_CATEGORY_META,
 } from '../data/reloopData';
+import { useUiPreferences } from '../i18n';
 import type { AppTab, MaterialCategory, NetworkNode, NetworkRoute, NodeRole } from '../types';
 
 const ROTATING_WASTE_WORDS: { text: string; color: string; gradient: string }[] = [
@@ -103,6 +104,7 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
   nodes,
   routes,
 }) => {
+  const { t } = useUiPreferences();
   const activeNodes = nodes && nodes.length > 0 ? nodes : NETWORK_NODES;
   const activeRoutes = routes && routes.length > 0 ? routes : NETWORK_ROUTES;
   const [wordIndex, setWordIndex] = useState(0);
@@ -655,11 +657,11 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
       <div className="pointer-events-none relative z-20 mx-auto flex max-w-7xl flex-col items-center px-4 pt-20 text-center sm:px-6 sm:pt-20 lg:pt-22">
         <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.12em] text-emerald-300 uppercase backdrop-blur-md">
           <span className="h-2 w-2 rounded-full bg-[#1db947] shadow-[0_0_10px_#1db947]" />
-          <span>Live Circular Economy Network</span>
+          <span>{t('Live Circular Economy Network')}</span>
         </div>
 
         <h1 className="max-w-5xl text-[clamp(2.2rem,5.2vw,4.35rem)] leading-[1.1] font-extrabold tracking-[-0.035em] text-white">
-          <span style={{ textShadow: '0 8px 26px rgba(0,0,0,0.75)' }}>No </span>
+          <span style={{ textShadow: '0 8px 26px rgba(0,0,0,0.75)' }}>{t('No')} </span>
           <span className="inline-flex justify-center align-baseline">
             <AnimatePresence mode="wait">
               <motion.span
@@ -680,16 +682,16 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
                     display: 'inline-block',
                   }}
                 >
-                  {currentWord.text}
+                  {t(currentWord.text)}
                 </span>
               </motion.span>
             </AnimatePresence>
           </span>
-          <span style={{ textShadow: '0 8px 26px rgba(0,0,0,0.75)' }}> left behind</span>
+          <span style={{ textShadow: '0 8px 26px rgba(0,0,0,0.75)' }}> {t('left behind')}</span>
         </h1>
 
         <p className="mt-3 max-w-2xl text-base font-bold tracking-[-0.01em] text-white/90 drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] sm:text-lg md:text-[1.22rem]">
-          The Reason We Exist? We Love the Planet. <span aria-hidden="true">❤️</span>
+          {t('The Reason We Exist? We Love the Planet.')} <span aria-hidden="true">❤️</span>
         </p>
 
         {/* Minimal inline legend (NO side dashboard cards!) */}
@@ -712,8 +714,8 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
                   boxShadow: `0 0 10px ${ROLE_META[role].color}`,
                 }}
               />
-              <span>{ROLE_META[role].label}</span>
-              <span className="hidden text-white/50 sm:inline">· {ROLE_META[role].desc}</span>
+              <span>{t(ROLE_META[role].label)}</span>
+              <span className="hidden text-white/50 sm:inline">· {t(ROLE_META[role].desc)}</span>
             </button>
           ))}
         </div>
@@ -875,7 +877,7 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
                     : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                {f.label}
+                {t(f.label)}
               </button>
             );
           })}

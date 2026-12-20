@@ -45,7 +45,7 @@ const csvSafe = (v: unknown) => {
  * 1. Quality Assessment & Disputes (Scale + Uncertainty + InspectionPanel)
  * ===================================================================== */
 export const QualityAssessmentView: React.FC = () => {
-  const { lang } = useUiPreferences();
+  const { lang, t } = useUiPreferences();
   const [pickups, setPickups] = useState<PickupRequest[]>([]);
   const [grossKg, setGrossKg] = useState(242);
   const [tareKg, setTareKg] = useState(12);
@@ -112,7 +112,7 @@ export const QualityAssessmentView: React.FC = () => {
           <ClipboardCheck className="h-3.5 w-3.5" /> Quality Assessment &amp; Disputes
         </span>
         <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-          Scale Tickets, Impurity Gate &amp; Independent Review
+          {t('Scale Tickets, Impurity Gate & Independent Review')}
         </h1>
       </div>
 
@@ -546,7 +546,7 @@ export const SecurityConsoleView: React.FC = () => {
  * 4. Stats & Ratings (Wilson bounds + AI calibration + Mass reconciliation)
  * ===================================================================== */
 export const AnalyticsView: React.FC = () => {
-  const { lang } = useUiPreferences();
+  const { lang, t: tr } = useUiPreferences();
   const [summary, setSummary] = useState<{
     listings: { cnt: number; kg: number; co2: number };
     orders: { cnt: number; kg: number; val: number };
@@ -586,7 +586,7 @@ export const AnalyticsView: React.FC = () => {
           <ChartNoAxesCombined className="h-3.5 w-3.5" /> Stats, Ratings &amp; Calibration
         </span>
         <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-          Pilot Analytics &amp; Mass Reconciliation
+          {tr('Pilot Analytics & Mass Reconciliation')}
         </h1>
       </div>
 
@@ -748,14 +748,16 @@ export const AnalyticsView: React.FC = () => {
 /* =====================================================================
  * 5. Issues & Municipal Referrals + Policy Library
  * ===================================================================== */
-export const CasesAndPolicyView: React.FC = () => (
+export const CasesAndPolicyView: React.FC = () => {
+  const { t } = useUiPreferences();
+  return (
   <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
     <div>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-extrabold tracking-wide text-amber-300 uppercase">
-        <TriangleAlert className="h-3.5 w-3.5" /> Issues &amp; Municipal Referrals
+        <TriangleAlert className="h-3.5 w-3.5" /> {t('Issues & Municipal')}
       </span>
       <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-        Hazardous Referrals &amp; Civic Ticket Tracking
+        {t('Hazardous Referrals & Civic Ticket Tracking')}
       </h1>
     </div>
     <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-xs text-amber-200 flex items-center gap-3">
@@ -766,7 +768,8 @@ export const CasesAndPolicyView: React.FC = () => (
     </div>
     <MunicipalReferralsPanel isAdmin />
   </div>
-);
+  );
+};
 
 export const PolicyLibraryView: React.FC = () => {
   const [notes, setNotes] = useState<string[]>([]);

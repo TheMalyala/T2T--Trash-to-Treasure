@@ -9,6 +9,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { TRACEABILITY_STEPS } from '../data/reloopData';
+import { useUiPreferences } from '../i18n';
 
 function BottleIcon({ className = 'h-7 w-7' }: { className?: string }) {
   return (
@@ -63,6 +64,7 @@ export const TraceabilityFlow: React.FC<TraceabilityFlowProps> = ({
   activeStep,
   onEnter,
 }) => {
+  const { t } = useUiPreferences();
   const [selectedStep, setSelectedStep] = useState<number>(activeStep ?? 0);
   const effectiveStep = activeStep !== undefined ? activeStep : selectedStep;
 
@@ -110,7 +112,7 @@ export const TraceabilityFlow: React.FC<TraceabilityFlowProps> = ({
         <div className="mt-5 flex justify-center">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#e9f5eb] px-4 py-2 text-xs font-bold text-[#0f3d21]">
             <ScanLine className="h-3.5 w-3.5 text-[#1db947]" />
-            <span>Every kilogram traceable, from your door to the factory</span>
+            <span>{t('Every kilogram traceable, from your door to the factory')}</span>
           </div>
         </div>
       </div>
@@ -166,7 +168,7 @@ export const TraceabilityFlow: React.FC<TraceabilityFlowProps> = ({
                       isSelected ? 'text-[#0b3b18]' : 'text-[#0f341e]'
                     }`}
                   >
-                    {step.title}
+                    {t(step.title)}
                   </span>
                 </button>
               );
@@ -178,7 +180,7 @@ export const TraceabilityFlow: React.FC<TraceabilityFlowProps> = ({
         <div className="mt-12 flex justify-center">
           <div className="inline-flex items-center gap-3 rounded-full border border-[#d6ecd9] bg-[#ebf6ec] px-6 py-3.5 text-sm font-bold text-[#0e381e] shadow-sm sm:text-base">
             <ScanLine className="h-5 w-5 shrink-0 text-[#1db947]" strokeWidth={2.2} />
-            <span>Every kilogram traceable, from your door to the factory</span>
+            <span>{t('Every kilogram traceable, from your door to the factory')}</span>
           </div>
         </div>
 
@@ -211,7 +213,7 @@ export const TraceabilityFlow: React.FC<TraceabilityFlowProps> = ({
               onClick={onEnter}
               className="group inline-flex items-center gap-2.5 rounded-full bg-[#0b3b1e] px-8 py-4 text-sm font-extrabold text-white shadow-xl shadow-emerald-950/20 transition-all hover:scale-[1.03] hover:bg-[#1db947] cursor-pointer sm:text-base"
             >
-              <span>Open T2T Workspace</span>
+              <span>{t('Open T2T Workspace')}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
             <p className="mt-3 text-xs font-semibold text-[#546e5c]">

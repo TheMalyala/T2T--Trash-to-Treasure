@@ -43,7 +43,7 @@ const BIN_GUIDE = [
 ];
 
 export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) => {
-  const { lang } = useUiPreferences();
+  const { lang, t } = useUiPreferences();
   const [text, setText] = useState('');
   const [qtyKg, setQtyKg] = useState(120);
   const [grade, setGrade] = useState<'Grade A' | 'Grade B' | 'Baled' | 'Sorted'>('Sorted');
@@ -159,19 +159,19 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-extrabold tracking-wide text-violet-300 uppercase">
-            <Brain className="h-3.5 w-3.5" /> Multimodal Waste Recognition · Segregation · Explainable AI
+            <Brain className="h-3.5 w-3.5" /> {t('Multimodal Waste Recognition · Segregation · Explainable AI')}
           </span>
           <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-            AI Waste Lab &amp; XAI Audit Studio
+            {t('AI Waste Lab & XAI Audit Studio')}
           </h1>
           <p className="mt-1 max-w-3xl text-sm text-white/65">
-            Upload a waste photo (EXIF-stripped with SHA-256 provenance) or describe mixed items for Gemini 3.5 Flash-Lite vision recognition, bin-color segregation, hard safety overrides, and full explainable reasoning saved to PostgreSQL.
+            {t('Upload a waste photo (EXIF-stripped with SHA-256 provenance) or describe mixed items for Gemini 3.5 Flash-Lite vision recognition, bin-color segregation, hard safety overrides, and full explainable reasoning saved to PostgreSQL.')}
           </p>
         </div>
         {cal && (
           <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2 text-xs">
             <p className="font-bold text-emerald-300">
-              {cal.hasGeminiConfigured ? '● Gemini 3.5 Flash-Lite Ready' : '● Deterministic Fallback Only'}
+              ● {cal.hasGeminiConfigured ? t('Gemini 3.5 Flash-Lite Ready') : t('Deterministic Fallback Only')}
             </p>
             <p className="text-[11px] text-white/65">
               {cal.total} persisted analyses · {cal.geminiCount} Gemini · {cal.safetyOverrides} safety overrides
@@ -194,7 +194,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
               }}
               className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-[11px] font-bold text-white/80 hover:border-violet-400/50 hover:bg-violet-500/15 hover:text-white cursor-pointer"
             >
-              {p.label}
+              {t(p.label)}
             </button>
           ))}
         </div>
@@ -203,7 +203,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
           <div className="space-y-3">
             <div>
               <label className="mb-1 block text-[11px] font-bold tracking-wider text-white/55 uppercase">
-                Describe item, batch, or mixed pile
+                {t('Describe item, batch, or mixed pile')}
               </label>
               <textarea
                 rows={3}
@@ -216,7 +216,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <label className="text-xs">
-                <span className="text-[10px] font-bold text-white/50 uppercase">Quantity (kg)</span>
+                <span className="text-[10px] font-bold text-white/50 uppercase">{t('Quantity (kg)')}</span>
                 <input
                   type="number"
                   min={1}
@@ -226,7 +226,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
                 />
               </label>
               <label className="text-xs">
-                <span className="text-[10px] font-bold text-white/50 uppercase">Grade</span>
+                <span className="text-[10px] font-bold text-white/50 uppercase">{t('Grade')}</span>
                 <select
                   value={grade}
                   onChange={(e) => setGrade(e.target.value as typeof grade)}
@@ -245,7 +245,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1db947] px-4 py-2.5 text-sm font-extrabold text-white transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
                 >
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                  {busy ? 'Analyzing…' : 'Analyze with AI'}
+                  {busy ? t('Analyzing…') : t('Analyze with AI')}
                 </button>
               </div>
             </div>
@@ -254,8 +254,8 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
           <div className="flex flex-col justify-center rounded-xl border border-dashed border-white/20 bg-black/30 p-4 text-xs">
             <label className="flex cursor-pointer flex-col items-center justify-center gap-2 text-center text-white/75 hover:text-emerald-300">
               <Upload className="h-6 w-6" />
-              <span className="font-bold">Upload Waste Photo for Vision Recognition</span>
-              <span className="text-[11px] text-white/45">JPEG / PNG / WebP ≤ 5 MB · EXIF stripped · SHA-256 verified</span>
+              <span className="font-bold">{t('Upload Waste Photo for Vision Recognition')}</span>
+              <span className="text-[11px] text-white/45">{t('JPEG / PNG / WebP ≤ 5 MB · EXIF stripped · SHA-256 verified')}</span>
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className="hidden" />
             </label>
             {photoErr && <p className="mt-2 text-center text-amber-300">{photoErr}</p>}
@@ -306,9 +306,9 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {BIN_GUIDE.map((b) => (
           <div key={b.color} className={`rounded-2xl border p-4 text-xs ${b.accent}`}>
-            <p className="text-[10px] font-extrabold tracking-wider uppercase">{b.color}</p>
-            <p className="mt-0.5 text-sm font-extrabold text-white">{b.title}</p>
-            <p className="mt-1 text-[11px] text-white/70">{b.items}</p>
+            <p className="text-[10px] font-extrabold tracking-wider uppercase">{t(b.color)}</p>
+            <p className="mt-0.5 text-sm font-extrabold text-white">{t(b.title)}</p>
+            <p className="mt-1 text-[11px] text-white/70">{t(b.items)}</p>
           </div>
         ))}
       </div>
@@ -318,18 +318,18 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
         <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
           <div className="rounded-2xl border border-white/10 bg-[#0d1417]/95 p-5 text-xs">
             <h2 className="flex items-center gap-2 text-base font-extrabold text-white">
-              <Brain className="h-4 w-4 text-violet-300" /> Live AI Calibration &amp; Oversight (PostgreSQL)
+              <Brain className="h-4 w-4 text-violet-300" /> {t('Live AI Calibration & Oversight (PostgreSQL)')}
             </h2>
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {[
-                ['Total Scans', cal.total],
-                ['Gemini Calls', cal.geminiCount],
-                ['Avg Conf.', `${Math.round(cal.avgConfidence * 100)}%`],
-                ['Human Agree', cal.agreementRate != null ? `${Math.round(cal.agreementRate * 100)}%` : '—'],
-                ['Vision Scans', cal.imageCount],
-                ['Specialist Flags', cal.specialistCount],
-                ['Overrides', cal.overriddenCount],
-                ['Abstention', `${Math.round(cal.abstentionRate * 100)}%`],
+                [t('Total Scans'), cal.total],
+                [t('Gemini Calls'), cal.geminiCount],
+                [t('Avg Conf.'), `${Math.round(cal.avgConfidence * 100)}%`],
+                [t('Human Agree'), cal.agreementRate != null ? `${Math.round(cal.agreementRate * 100)}%` : '—'],
+                [t('Vision Scans'), cal.imageCount],
+                [t('Specialist Flags'), cal.specialistCount],
+                [t('Overrides'), cal.overriddenCount],
+                [t('Abstention'), `${Math.round(cal.abstentionRate * 100)}%`],
               ].map(([k, v]) => (
                 <div key={String(k)} className="rounded-xl border border-white/10 bg-black/30 p-3">
                   <p className="text-[10px] text-white/45 uppercase">{k}</p>
@@ -340,7 +340,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[#0d1417]/95 p-5 text-xs">
-            <h2 className="text-base font-extrabold text-white">Confidence Histogram (Real DB Runs)</h2>
+            <h2 className="text-base font-extrabold text-white">{t('Confidence Histogram (Real DB Runs)')}</h2>
             <div className="mt-4 space-y-2.5">
               {cal.confidenceBins.map((b) => {
                 const pct = cal.total ? Math.round((b.count / cal.total) * 100) : 0;
@@ -365,7 +365,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
       <section className="rounded-2xl border border-white/10 bg-[#0d1417]/95 p-6 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
-            <History className="h-5 w-5 text-emerald-300" /> Persisted AI Analysis Audit History ({history.length})
+            <History className="h-5 w-5 text-emerald-300" /> {t('Persisted AI Analysis Audit History')} ({history.length})
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -373,7 +373,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
               onChange={(e) => setDomainFilter(e.target.value)}
               className="rounded-xl border border-white/15 bg-[#0b1214] px-3 py-1.5 text-white"
             >
-              <option value="all">All Domains</option>
+              <option value="all">{t('All Domains')}</option>
               <option value="segregation">Waste Lab / Segregation</option>
               <option value="listing">Marketplace Listings</option>
               <option value="quality">Quality Assessment</option>
@@ -385,7 +385,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
               onClick={() => void refreshData()}
               className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 font-bold text-white hover:bg-white/10 cursor-pointer"
             >
-              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+              <RefreshCw className="h-3.5 w-3.5" /> {t('Refresh')}
             </button>
           </div>
         </div>
@@ -394,13 +394,13 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
           <table className="w-full text-left">
             <thead className="border-b border-white/10 text-[10px] tracking-wider text-white/45 uppercase">
               <tr>
-                <th className="py-2 pr-3">Code</th>
-                <th className="pr-3">Domain</th>
-                <th className="pr-3">Label</th>
-                <th className="pr-3">Bin / Policy</th>
-                <th className="pr-3">Conf.</th>
-                <th className="pr-3">Feedback</th>
-                <th className="text-right">Action</th>
+                <th className="py-2 pr-3">{t('Code')}</th>
+                <th className="pr-3">{t('Domain')}</th>
+                <th className="pr-3">{t('Label')}</th>
+                <th className="pr-3">{t('Bin / Policy')}</th>
+                <th className="pr-3">{t('Conf.')}</th>
+                <th className="pr-3">{t('Feedback')}</th>
+                <th className="text-right">{t('Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
@@ -435,7 +435,7 @@ export const AiWasteLabView: React.FC<AiWasteLabViewProps> = ({ onNavigate }) =>
                       onClick={() => inspectHistoryRow(row)}
                       className="rounded-lg border border-violet-400/35 bg-violet-500/15 px-2.5 py-1 text-[10px] font-bold text-violet-200 hover:bg-violet-500/25 cursor-pointer"
                     >
-                      Inspect XAI
+                      {t('Inspect XAI')}
                     </button>
                   </td>
                 </tr>

@@ -243,7 +243,7 @@ export const ExploreHeatmapView: React.FC = () => {
  * 2. Reverse Request + Bargaining & Plans
  * ===================================================================== */
 export const RequestsView: React.FC = () => {
-  const { lang } = useUiPreferences();
+  const { lang, t } = useUiPreferences();
   const [matchExplain, setMatchExplain] = useState<AiMatchExplainDto | null>(null);
   const [matchBusy, setMatchBusy] = useState(false);
 
@@ -264,7 +264,7 @@ export const RequestsView: React.FC = () => {
             <Layers className="h-3.5 w-3.5" /> Reverse Requests &amp; Pooling
           </span>
           <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-            Buyer Requirements &amp; Supplier Matching
+            {t('Buyer Requirements & Supplier Matching')}
           </h1>
         </div>
         <button
@@ -526,7 +526,7 @@ export const PlansView: React.FC = () => {
  * 3. Construction & Bulk Intake + Fleet Tools
  * ===================================================================== */
 export const ConstructionView: React.FC = () => {
-  const { lang } = useUiPreferences();
+  const { lang, t } = useUiPreferences();
   const [tonnes, setTonnes] = useState(12);
   const [purityPct, setPurityPct] = useState(96);
   const [soilPct, setSoilPct] = useState(3);
@@ -558,7 +558,7 @@ export const ConstructionView: React.FC = () => {
           <Building2 className="h-3.5 w-3.5" /> Construction &amp; Bulk Fleet
         </span>
         <h1 className="mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-          Bulk C&amp;D Intake &amp; Collector Fleet Tools
+          {t('Bulk C&D Intake & Collector Fleet Tools')}
         </h1>
       </div>
 

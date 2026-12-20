@@ -15,6 +15,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import { reloopApi, type AiRecommendationDto } from '../services/api';
+import { useUiPreferences } from '../i18n';
 
 interface ExplainableAiPanelProps {
   result: AiRecommendationDto;
@@ -75,6 +76,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
   onCreateReferral,
   onOpenListing,
 }) => {
+  const { t } = useUiPreferences();
   const [xaiTab, setXaiTab] = useState<'why' | 'alts' | 'counter'>('why');
   const [feedback, setFeedback] = useState<'confirmed' | 'overridden' | 'escalated' | null>(null);
   const [showOverride, setShowOverride] = useState(false);
@@ -164,13 +166,13 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
         <div className={`rounded-xl border p-3 ${bin.bg} ${bin.border}`}>
           <p className="flex items-center gap-1.5 text-[10px] font-extrabold tracking-wider uppercase text-white/70">
             <span className={`h-2.5 w-2.5 rounded-full ${bin.dot}`} />
-            Segregation Bin
+            {t('Segregation Bin')}
           </p>
           <p className={`mt-1 font-extrabold ${bin.text}`}>{seg?.binName || bin.label}</p>
           <p className="mt-0.5 font-mono text-[10px] text-white/60">{seg?.resinOrCode || result.categorySlug}</p>
         </div>
         <div className="rounded-xl border border-white/10 bg-black/30 p-3">
-          <p className="text-[10px] font-bold tracking-wider text-white/45 uppercase">Recyclability</p>
+          <p className="text-[10px] font-bold tracking-wider text-white/45 uppercase">{t('Recyclability')}</p>
           <p className="mt-1 text-sm font-extrabold text-white">
             {seg?.recyclable === 'specialist'
               ? 'Authorised Only'
@@ -181,14 +183,14 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
           <p className="mt-0.5 text-[10px] text-white/50">Category: {result.categorySlug}</p>
         </div>
         <div className="rounded-xl border border-white/10 bg-black/30 p-3">
-          <p className="text-[10px] font-bold tracking-wider text-white/45 uppercase">Est. CO₂ Saved</p>
+          <p className="text-[10px] font-bold tracking-wider text-white/45 uppercase">{t('Est. CO₂ Saved')}</p>
           <p className="mt-1 text-sm font-extrabold text-emerald-300">
             {Math.round(result.co2SavedKg ?? (result.estimatedCo2SavedPerKg || 0) * qtyKg)} kg CO₂e
           </p>
           <p className="mt-0.5 text-[10px] text-white/50">Basis: {qtyKg} kg</p>
         </div>
         <div className="rounded-xl border border-white/10 bg-black/30 p-3">
-          <p className="text-[10px] font-bold tracking-wider text-white/45 uppercase">Est. Market Value</p>
+          <p className="text-[10px] font-bold tracking-wider text-white/45 uppercase">{t('Est. Market Value')}</p>
           <p className="mt-1 text-sm font-extrabold text-[#f7c552]">
             {isSpecialist
               ? 'No public trade'
@@ -210,7 +212,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
       {seg?.detectedItems && seg.detectedItems.length > 0 && (
         <div className="rounded-xl border border-white/10 bg-black/25 p-3.5">
           <p className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-white/80 uppercase">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-300" /> Detected Items &amp; Segregation Stream ({seg.detectedItems.length})
+            <Sparkles className="h-3.5 w-3.5 text-emerald-300" /> {t('Detected Items & Segregation Stream')} ({seg.detectedItems.length})
           </p>
           <div className="mt-2.5 space-y-2">
             {seg.detectedItems.map((it, idx) => {
@@ -243,7 +245,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
       {!compact && seg && (
         <div className="grid gap-3 md:grid-cols-3">
           <div className="rounded-xl border border-white/10 bg-black/25 p-3">
-            <p className="text-[10px] font-extrabold tracking-wider text-emerald-300 uppercase">Preparation Steps</p>
+            <p className="text-[10px] font-extrabold tracking-wider text-emerald-300 uppercase">{t('Preparation Steps')}</p>
             <ul className="mt-1.5 space-y-1 text-[11px] text-white/75">
               {(seg.preparationSteps || []).map((s, i) => (
                 <li key={i} className="flex items-start gap-1.5">
@@ -254,7 +256,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
             </ul>
           </div>
           <div className="rounded-xl border border-white/10 bg-black/25 p-3">
-            <p className="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">Contamination Risks</p>
+            <p className="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">{t('Contamination Risks')}</p>
             <ul className="mt-1.5 space-y-1 text-[11px] text-white/75">
               {(seg.contaminationRisks || []).map((s, i) => (
                 <li key={i} className="flex items-start gap-1.5">
@@ -265,7 +267,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
             </ul>
           </div>
           <div className="rounded-xl border border-white/10 bg-black/25 p-3">
-            <p className="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">Safety &amp; PPE Notes</p>
+            <p className="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">{t('Safety & PPE Notes')}</p>
             <ul className="mt-1.5 space-y-1 text-[11px] text-white/75">
               {(seg.safetyWarnings || []).map((s, i) => (
                 <li key={i} className="flex items-start gap-1.5">
@@ -283,13 +285,13 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
         <div className="rounded-xl border border-violet-400/25 bg-violet-500/[0.06] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-violet-200 uppercase">
-              <Brain className="h-3.5 w-3.5" /> Explainable AI (XAI) Reasoning Trace
+              <Brain className="h-3.5 w-3.5" /> {t('Explainable AI (XAI) Reasoning Trace')}
             </p>
             <div className="flex flex-wrap gap-1">
               {[
-                { id: 'why', label: 'Why This Decision', icon: Info },
-                { id: 'alts', label: 'Alternatives & Uncertainty', icon: HelpCircle },
-                { id: 'counter', label: 'What Changes It', icon: GitFork },
+                { id: 'why', label: t('Why This Decision'), icon: Info },
+                { id: 'alts', label: t('Alternatives & Uncertainty'), icon: HelpCircle },
+                { id: 'counter', label: t('What Changes It'), icon: GitFork },
               ].map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
@@ -311,7 +313,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
             <div className="mt-3 grid gap-3 lg:grid-cols-2">
               {/* Feature Attribution Bars */}
               <div className="space-y-2">
-                <p className="text-[10px] font-bold tracking-wider text-white/50 uppercase">Feature Attributions</p>
+                <p className="text-[10px] font-bold tracking-wider text-white/50 uppercase">{t('Feature Attributions')}</p>
                 {(xai.featureAttributions || []).map((f, idx) => {
                   const pct = Math.min(100, Math.abs(f.impact));
                   const barColor =
@@ -339,7 +341,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
 
               {/* Decision Trace Stepper */}
               <div className="space-y-2">
-                <p className="text-[10px] font-bold tracking-wider text-white/50 uppercase">Decision Pipeline Trace</p>
+                <p className="text-[10px] font-bold tracking-wider text-white/50 uppercase">{t('Decision Pipeline Trace')}</p>
                 {(xai.decisionTrace || []).map((st, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 rounded-lg border border-white/10 bg-black/30 p-2.5">
                     <span
@@ -441,7 +443,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
                 onClick={() => void submitFeedback('confirmed')}
                 className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-3 py-1.5 font-bold text-emerald-200 hover:bg-emerald-500/25 cursor-pointer"
               >
-                <ThumbsUp className="h-3 w-3" /> Confirm AI
+                <ThumbsUp className="h-3 w-3" /> {t('Confirm AI')}
               </button>
               <button
                 type="button"
@@ -449,7 +451,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
                 onClick={() => setShowOverride((v) => !v)}
                 className="inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-500/15 px-3 py-1.5 font-bold text-amber-200 hover:bg-amber-500/25 cursor-pointer"
               >
-                <ThumbsDown className="h-3 w-3" /> Override Label
+                <ThumbsDown className="h-3 w-3" /> {t('Override Label')}
               </button>
               <button
                 type="button"
@@ -457,7 +459,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
                 onClick={() => void submitFeedback('escalated')}
                 className="inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-500/15 px-3 py-1.5 font-bold text-amber-200 hover:bg-amber-500/25 cursor-pointer"
               >
-                <ShieldAlert className="h-3 w-3" /> Escalate
+                <ShieldAlert className="h-3 w-3" /> {t('Escalate')}
               </button>
             </>
           )}
@@ -470,7 +472,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
               onClick={onCreateReferral}
               className="rounded-lg bg-amber-500/25 px-3 py-1.5 font-extrabold text-amber-100 hover:bg-amber-500/35 cursor-pointer"
             >
-              Route to Municipal Specialist
+              {t('Route to Municipal Specialist')}
             </button>
           )}
           {!isSpecialist && onOpenListing && (
@@ -479,7 +481,7 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({
               onClick={onOpenListing}
               className="rounded-lg bg-[#1db947] px-3 py-1.5 font-extrabold text-white hover:brightness-110 cursor-pointer"
             >
-              Proceed to Marketplace
+              {t('Proceed to Marketplace')}
             </button>
           )}
         </div>
