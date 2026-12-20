@@ -298,6 +298,9 @@ html.light #network-hero .text-white {
 html.light #network-hero .text-white\/90 {
   color: rgba(255, 255, 255, 0.9);
 }
+html.light #network-hero .text-white\/75 {
+  color: rgba(255, 255, 255, 0.82);
+}
 html.light #network-hero .text-white\/65 {
   color: rgba(255, 255, 255, 0.72);
 }

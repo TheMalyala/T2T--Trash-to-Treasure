@@ -615,32 +615,36 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
                 </foreignObject>
 
                 {/* Crisp micro-label under primary nodes or when hovered/selected */}
-                {(node.isPrimary || isHovered || isSelected) && (
-                  <g transform={`translate(0, ${radius + 21})`} className="pointer-events-none">
-                    <rect
-                      x={-68}
-                      y={-11}
-                      width={136}
-                      height={22}
-                      rx={11}
-                      fill="rgba(7,12,14,0.82)"
-                      stroke={fillColor}
-                      strokeWidth="1"
-                      strokeOpacity="0.65"
-                    />
-                    <text
-                      textAnchor="middle"
-                      y={4}
-                      fill="#ffffff"
-                      fontSize="11"
-                      fontWeight="700"
-                      fontFamily="Plus Jakarta Sans, sans-serif"
-                      letterSpacing="0.01em"
-                    >
-                      {ROLE_META[node.role].label.toUpperCase()} · {node.capacityLabel}
-                    </text>
-                  </g>
-                )}
+                {(node.isPrimary || isHovered || isSelected) && (() => {
+                  const badgeText = `${ROLE_META[node.role].label.toUpperCase()} · ${node.capacityLabel}`;
+                  const pillW = Math.max(136, Math.round(badgeText.length * 6.5) + 26);
+                  return (
+                    <g transform={`translate(0, ${radius + 21})`} className="pointer-events-none">
+                      <rect
+                        x={-pillW / 2}
+                        y={-11}
+                        width={pillW}
+                        height={22}
+                        rx={11}
+                        fill="rgba(7,12,14,0.82)"
+                        stroke={fillColor}
+                        strokeWidth="1"
+                        strokeOpacity="0.65"
+                      />
+                      <text
+                        textAnchor="middle"
+                        y={4}
+                        fill="#ffffff"
+                        fontSize="11"
+                        fontWeight="700"
+                        fontFamily="Plus Jakarta Sans, sans-serif"
+                        letterSpacing="0.01em"
+                      >
+                        {badgeText}
+                      </text>
+                    </g>
+                  );
+                })()}
               </g>
             );
           })}
@@ -648,8 +652,8 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
       </div>
 
       {/* Hero Typography Layer — cleanly positioned over the upper misty ridge so the glowing network shines */}
-      <div className="pointer-events-none relative z-20 mx-auto flex max-w-7xl flex-col items-center px-4 pt-20 text-center sm:px-6 sm:pt-22 lg:pt-24">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.12em] text-emerald-300 uppercase backdrop-blur-md">
+      <div className="pointer-events-none relative z-20 mx-auto flex max-w-7xl flex-col items-center px-4 pt-20 text-center sm:px-6 sm:pt-20 lg:pt-22">
+        <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.12em] text-emerald-300 uppercase backdrop-blur-md">
           <span className="h-2 w-2 rounded-full bg-[#1db947] shadow-[0_0_10px_#1db947]" />
           <span>Live Circular Economy Network</span>
         </div>
@@ -665,27 +669,31 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 className="inline-block whitespace-nowrap pb-1"
-                style={{
-                  color: currentWord.color,
-                  backgroundImage: currentWord.gradient,
-                  backgroundClip: 'text',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
               >
-                {currentWord.text}
+                <span
+                  style={{
+                    color: currentWord.color,
+                    backgroundImage: currentWord.gradient,
+                    backgroundClip: 'text',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    display: 'inline-block',
+                  }}
+                >
+                  {currentWord.text}
+                </span>
               </motion.span>
             </AnimatePresence>
           </span>
           <span style={{ textShadow: '0 8px 26px rgba(0,0,0,0.75)' }}> left behind</span>
         </h1>
 
-        <p className="mt-3.5 max-w-2xl text-base font-bold tracking-[-0.01em] text-white/90 drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] sm:text-lg md:text-[1.22rem]">
+        <p className="mt-3 max-w-2xl text-base font-bold tracking-[-0.01em] text-white/90 drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] sm:text-lg md:text-[1.22rem]">
           The Reason We Exist? We Love the Planet. <span aria-hidden="true">❤️</span>
         </p>
 
         {/* Minimal inline legend (NO side dashboard cards!) */}
-        <div className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <div className="pointer-events-auto mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           {(['producer', 'collector', 'consumer'] as NodeRole[]).map((role) => (
             <button
               key={role}
