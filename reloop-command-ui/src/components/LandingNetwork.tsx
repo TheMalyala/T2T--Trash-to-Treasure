@@ -20,14 +20,14 @@ import {
 } from '../data/reloopData';
 import type { AppTab, MaterialCategory, NetworkNode, NetworkRoute, NodeRole } from '../types';
 
-const ROTATING_WASTE_WORDS: { text: string; color: string }[] = [
-  { text: 'waste', color: 'from-[#f7c552] via-[#ff8c3a] to-[#f2352c]' },
-  { text: 'paper waste', color: 'from-[#fde68a] via-[#f7c552] to-[#fb923c]' },
-  { text: 'e-waste', color: 'from-[#ff8a65] via-[#ff4d2e] to-[#f2352c]' },
-  { text: 'plastic waste', color: 'from-[#ffb347] via-[#ff6a1a] to-[#ef4444]' },
-  { text: 'carton waste', color: 'from-[#facc15] via-[#f59e0b] to-[#ff6a1a]' },
-  { text: 'metal scrap', color: 'from-[#6ee7b7] via-[#1db947] to-[#34d399]' },
-  { text: 'glass waste', color: 'from-[#7dd3fc] via-[#38bdf8] to-[#22d3ee]' },
+const ROTATING_WASTE_WORDS: { text: string; color: string; gradient: string }[] = [
+  { text: 'waste', color: '#f7c552', gradient: 'linear-gradient(90deg, #f7c552 0%, #ff8c3a 52%, #f2352c 100%)' },
+  { text: 'paper waste', color: '#fde68a', gradient: 'linear-gradient(90deg, #fde68a 0%, #f7c552 50%, #fb923c 100%)' },
+  { text: 'e-waste', color: '#ff8a65', gradient: 'linear-gradient(90deg, #ff8a65 0%, #ff4d2e 52%, #f2352c 100%)' },
+  { text: 'plastic waste', color: '#ffb347', gradient: 'linear-gradient(90deg, #ffb347 0%, #ff6a1a 52%, #ef4444 100%)' },
+  { text: 'carton waste', color: '#facc15', gradient: 'linear-gradient(90deg, #facc15 0%, #f59e0b 52%, #ff6a1a 100%)' },
+  { text: 'metal scrap', color: '#6ee7b7', gradient: 'linear-gradient(90deg, #6ee7b7 0%, #1db947 52%, #34d399 100%)' },
+  { text: 'glass waste', color: '#7dd3fc', gradient: 'linear-gradient(90deg, #7dd3fc 0%, #38bdf8 52%, #22d3ee 100%)' },
 ];
 
 const ROLE_META: Record<
@@ -654,23 +654,30 @@ export const LandingNetwork: React.FC<LandingNetworkProps> = ({
           <span>Live Circular Economy Network</span>
         </div>
 
-        <h1 className="max-w-5xl text-[clamp(2.25rem,5.4vw,4.5rem)] leading-[1.06] font-extrabold tracking-[-0.035em] text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.75)]">
-          <span>No </span>
-          <span className="relative inline-flex min-w-[3.2ch] justify-center align-baseline">
+        <h1 className="max-w-5xl text-[clamp(2.2rem,5.2vw,4.35rem)] leading-[1.1] font-extrabold tracking-[-0.035em] text-white">
+          <span style={{ textShadow: '0 8px 26px rgba(0,0,0,0.75)' }}>No </span>
+          <span className="inline-flex justify-center align-baseline">
             <AnimatePresence mode="wait">
               <motion.span
                 key={currentWord.text}
-                initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -20, filter: 'blur(6px)' }}
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                className={`bg-gradient-to-r ${currentWord.color} bg-clip-text whitespace-nowrap text-transparent`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-block whitespace-nowrap pb-1"
+                style={{
+                  color: currentWord.color,
+                  backgroundImage: currentWord.gradient,
+                  backgroundClip: 'text',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                }}
               >
                 {currentWord.text}
               </motion.span>
             </AnimatePresence>
           </span>
-          <span> left behind</span>
+          <span style={{ textShadow: '0 8px 26px rgba(0,0,0,0.75)' }}> left behind</span>
         </h1>
 
         <p className="mt-3.5 max-w-2xl text-base font-bold tracking-[-0.01em] text-white/90 drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] sm:text-lg md:text-[1.22rem]">
