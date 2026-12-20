@@ -275,35 +275,30 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 
   const renderSidebarNav = (compact: boolean) => (
-    <nav aria-label="Workspace sidebar" className="space-y-3 p-3">
+    <nav aria-label="Workspace sidebar" className="space-y-4 p-3">
       {SIDEBAR_GROUPS.map((group) => {
         const isOpen = openGroups[group.title] ?? true;
         const hasActive = group.items.some((item) => item.id === activeTab);
         return (
-          <div key={group.title} className={compact ? 'space-y-1' : 'rounded-xl border border-white/[0.06] bg-white/[0.02] p-1.5'}>
+          <div key={group.title} className="space-y-1">
             {!compact && (
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`sidebar-group-${group.title}`}
                 onClick={() => toggleGroup(group.title)}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[11px] font-extrabold tracking-[0.12em] uppercase transition cursor-pointer ${
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold tracking-[0.12em] uppercase transition cursor-pointer ${
                   hasActive
-                    ? 'text-emerald-300 hover:bg-white/[0.06]'
-                    : 'text-white/55 hover:bg-white/[0.06] hover:text-white'
+                    ? 'text-emerald-300'
+                    : 'text-white/50 hover:text-white'
                 }`}
               >
                 <span className="truncate">{t(group.title)}</span>
-                <span className="flex items-center gap-1.5">
-                  <span className="rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[9px] font-bold tracking-normal text-white/60">
-                    {group.items.length}
-                  </span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-0' : '-rotate-90'
-                    }`}
-                  />
-                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                    isOpen ? 'rotate-0' : '-rotate-90'
+                  }`}
+                />
               </button>
             )}
             <AnimatePresence initial={false}>
@@ -317,7 +312,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className={compact ? 'space-y-1' : 'mt-1 space-y-1'}>
+                  <div className={compact ? 'space-y-1' : 'ml-2.5 space-y-0.5 border-l border-white/10 pl-2'}>
                     {group.items.map((item) => {
                       const Icon = item.icon;
                       const active = activeTab === item.id;
@@ -328,12 +323,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                           title={t(item.label)}
                           aria-label={t(item.label)}
                           onClick={() => handleTabChange(item.id)}
-                          className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer ${
+                          className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
                             compact ? 'justify-center' : ''
                           } ${
                             active
-                              ? 'bg-[#1db947] text-white shadow-[0_0_16px_rgba(29,185,71,0.3)]'
-                              : 'text-white/70 hover:bg-white/[0.07] hover:text-white'
+                              ? 'bg-[#1db947] font-bold text-white shadow-[0_0_16px_rgba(29,185,71,0.3)]'
+                              : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
                           }`}
                         >
                           <Icon className="h-4 w-4 shrink-0" />
