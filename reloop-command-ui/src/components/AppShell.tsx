@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   BookOpen,
   Building2,
   ChartNoAxesCombined,
+  ChevronDown,
   ClipboardCheck,
   ClipboardList,
   FileText,
@@ -140,6 +142,43 @@ export const AppShell: React.FC<AppShellProps> = ({
   const userMenuRef = React.useRef<HTMLDivElement | null>(null);
   const [traceFocusId, setTraceFocusId] = useState<string | null>(null);
   const [pickups, setPickups] = useState<PickupRequest[]>([]);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('t2t_sidebar_groups') || 'null') as Record<string, boolean> | null;
+      if (saved && typeof saved === 'object') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return { Exchange: true, Operations: true, Oversight: true };
+  });
+
+  // Auto-expand the group containing the active tab so it stays visible.
+  useEffect(() => {
+    const owner = SIDEBAR_GROUPS.find((g) => g.items.some((i) => i.id === activeTab));
+    if (!owner) return;
+    setOpenGroups((prev) => {
+      if (prev[owner.title]) return prev;
+      const next = { ...prev, [owner.title]: true };
+      try {
+        localStorage.setItem('t2t_sidebar_groups', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, [activeTab]);
+
+  const toggleGroup = (title: string) => {
+    setOpenGroups((prev) => {
+      const next = { ...prev, [title]: !(prev[title] ?? true) };
+      try {
+        localStorage.setItem('t2t_sidebar_groups', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const isAuthenticated = user != null;
   const currentUserId = user?.id;
@@ -236,41 +275,79 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 
   const renderSidebarNav = (compact: boolean) => (
-    <nav aria-label="Workspace sidebar" className="space-y-5 p-3">
-      {SIDEBAR_GROUPS.map((group) => (
-        <div key={group.title}>
-          {!compact && (
-            <p className="mb-1.5 px-2.5 text-[10px] font-extrabold tracking-[0.14em] text-white/40 uppercase">
-              {t(group.title)}
-            </p>
-          )}
-          <div className="space-y-1">
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  title={t(item.label)}
-                  aria-label={t(item.label)}
-                  onClick={() => handleTabChange(item.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer ${
-                    compact ? 'justify-center' : ''
-                  } ${
-                    active
-                      ? 'bg-[#1db947] text-white shadow-[0_0_16px_rgba(29,185,71,0.3)]'
-                      : 'text-white/70 hover:bg-white/[0.07] hover:text-white'
-                  }`}
+    <nav aria-label="Workspace sidebar" className="space-y-3 p-3">
+      {SIDEBAR_GROUPS.map((group) => {
+        const isOpen = openGroups[group.title] ?? true;
+        const hasActive = group.items.some((item) => item.id === activeTab);
+        return (
+          <div key={group.title} className={compact ? 'space-y-1' : 'rounded-xl border border-white/[0.06] bg-white/[0.02] p-1.5'}>
+            {!compact && (
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`sidebar-group-${group.title}`}
+                onClick={() => toggleGroup(group.title)}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[11px] font-extrabold tracking-[0.12em] uppercase transition cursor-pointer ${
+                  hasActive
+                    ? 'text-emerald-300 hover:bg-white/[0.06]'
+                    : 'text-white/55 hover:bg-white/[0.06] hover:text-white'
+                }`}
+              >
+                <span className="truncate">{t(group.title)}</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[9px] font-bold tracking-normal text-white/60">
+                    {group.items.length}
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-0' : '-rotate-90'
+                    }`}
+                  />
+                </span>
+              </button>
+            )}
+            <AnimatePresence initial={false}>
+              {(compact || isOpen) && (
+                <motion.div
+                  id={`sidebar-group-${group.title}`}
+                  key={group.title}
+                  initial={compact ? false : { height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {!compact && <span className="truncate">{t(item.label)}</span>}
-                </button>
-              );
-            })}
+                  <div className={compact ? 'space-y-1' : 'mt-1 space-y-1'}>
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          title={t(item.label)}
+                          aria-label={t(item.label)}
+                          onClick={() => handleTabChange(item.id)}
+                          className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer ${
+                            compact ? 'justify-center' : ''
+                          } ${
+                            active
+                              ? 'bg-[#1db947] text-white shadow-[0_0_16px_rgba(29,185,71,0.3)]'
+                              : 'text-white/70 hover:bg-white/[0.07] hover:text-white'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" />
+                          {!compact && <span className="truncate">{t(item.label)}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </div>
-      ))}
+        );
+      })}
 
       <div className="border-t border-white/10 pt-3 space-y-1">
         <button
