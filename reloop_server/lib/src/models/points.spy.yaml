@@ -1,0 +1,17 @@
+class: PointsEntry
+table: t2t_points
+fields:
+  person: String
+  delta: int
+  rule: String
+  source: String
+  cell: String
+  state: String
+  reversal: String?
+  created: DateTime
+indexes:
+  award_once:
+    fields: rule,source
+    unique: true
+  daily_points:
+    fields: person,created

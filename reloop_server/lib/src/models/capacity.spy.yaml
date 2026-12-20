@@ -1,0 +1,10 @@
+class: Capacity
+table: t2t_capacity
+fields:
+  route: String
+  available: int
+  revision: int
+indexes:
+  unique_route:
+    fields: route
+    unique: true

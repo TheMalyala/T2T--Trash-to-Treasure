@@ -1,0 +1,10 @@
+class: HotspotReport
+table: t2t_report
+fields:
+  code: String
+  actor: String
+  created: DateTime
+indexes:
+  distinct_report:
+    fields: code,actor
+    unique: true

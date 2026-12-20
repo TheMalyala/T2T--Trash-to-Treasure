@@ -1,0 +1,23 @@
+class: Listing
+table: t2t_listing
+fields:
+  code: String
+  owner: String
+  direction: String
+  form: String
+  grams: int
+  held: int, default=0
+  committed: int, default=0
+  grade: String
+  area: String
+  state: String
+  reason: String
+  policy: String
+  validUntil: DateTime
+  revision: int
+indexes:
+  listing_code:
+    fields: code
+    unique: true
+
+

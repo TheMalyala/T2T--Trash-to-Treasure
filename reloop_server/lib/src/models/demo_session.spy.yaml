@@ -1,0 +1,11 @@
+class: DemoSession
+table: t2t_session
+fields:
+  tokenDigest: String
+  memberId: int
+  expiresAt: DateTime
+  revision: int, default=1
+indexes:
+  unique_token:
+    fields: tokenDigest
+    unique: true

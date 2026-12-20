@@ -1,0 +1,336 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-reloop-green: #1db947;
+  --color-reloop-deep: #0b3b1e;
+  --color-reloop-amber: #f7c552;
+  --color-reloop-orange: #ff6a1a;
+  --color-reloop-red: #f2352c;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    background-color: #070b0d;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Radar pulse rings echoing the cinematic aerial reference */
+@keyframes radar-expand {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes node-breathe {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes dash-flow {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes shimmer-beam {
+  0% {
+    stroke-dashoffset: 420;
+  }
+  100% {
+    stroke-dashoffset: -420;
+  }
+}
+
+@keyframes track-dot {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+.radar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-expand 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.radar-ring-delay-1 {
+  animation-delay: 1.05s;
+}
+
+.radar-ring-delay-2 {
+  animation-delay: 2.1s;
+}
+
+.node-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-breathe 2.8s ease-in-out infinite;
+}
+
+.route-dash-flow {
+  animation: dash-flow 3.8s linear infinite;
+}
+
+.route-shimmer {
+  animation: shimmer-beam 4.5s linear infinite;
+}
+
+.trace-travel-dot {
+  animation: track-dot 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0a1012;
+}
+::-webkit-scrollbar-thumb {
+  background: #233338;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #355059;
+}
+
+/* Leaflet dark map styling for the location picker */
+.leaflet-container {
+  font-family: inherit;
+  background: #0b1214;
+}
+.location-picker-dark .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(180deg) saturate(0.55) brightness(0.88)
+    contrast(0.92);
+}
+.reloop-loc-pin {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+.reloop-loc-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.location-picker-dark .leaflet-control-attribution {
+  background: rgba(7, 11, 13, 0.75);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 9px;
+}
+.location-picker-dark .leaflet-control-attribution a {
+  color: rgba(29, 185, 71, 0.9);
+}
+.location-picker-dark .leaflet-control-zoom a {
+  background: #10191d;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Light mode theme overrides (keeps aerial night hero dark for legibility) */
+html.light,
+html.light body {
+  background-color: #f3f6f4;
+  color: #0f1f17;
+}
+
+html.light .bg-\[\#070b0d\],
+html.light .bg-\[\#070b0d\]\/90,
+html.light .bg-\[\#070b0d\]\/85,
+html.light .bg-\[\#070b0d\]\/55 {
+  background-color: #f3f6f4;
+}
+
+html.light header.border-b {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(15, 31, 23, 0.12) !important;
+}
+
+html.light .bg-\[\#090f12\] {
+  background-color: #ffffff;
+}
+
+html.light .bg-\[\#0d1417\],
+html.light .bg-\[\#0d1417\]\/95,
+html.light .bg-\[\#0d1417\]\/90,
+html.light .bg-\[\#0e1619\],
+html.light .bg-\[\#0b1214\],
+html.light .bg-\[\#10191d\],
+html.light .bg-\[\#101a1e\] {
+  background-color: #ffffff;
+}
+
+html.light .bg-black\/40,
+html.light .bg-black\/35,
+html.light .bg-black\/30,
+html.light .bg-black\/25 {
+  background-color: #edf2ef;
+}
+
+html.light .bg-white\/\[0\.04\],
+html.light .bg-white\/\[0\.06\],
+html.light .bg-white\/\[0\.07\],
+html.light .bg-white\/5,
+html.light .bg-white\/10 {
+  background-color: rgba(15, 31, 23, 0.05);
+}
+
+html.light .text-white {
+  color: #0f1f17;
+}
+
+html.light .text-white\/90,
+html.light .text-white\/85,
+html.light .text-white\/80,
+html.light .text-white\/75,
+html.light .text-white\/70 {
+  color: #24392e;
+}
+
+html.light .text-white\/65,
+html.light .text-white\/60,
+html.light .text-white\/55,
+html.light .text-white\/50,
+html.light .text-white\/45,
+html.light .text-white\/40,
+html.light .text-white\/35 {
+  color: #4a6255;
+}
+
+html.light .placeholder-white\/40::placeholder,
+html.light .placeholder-white\/35::placeholder {
+  color: #6b8075;
+}
+
+html.light .border-white\/10,
+html.light .border-white\/12,
+html.light .border-white\/15,
+html.light .border-white\/20,
+html.light .border-white\/\[0\.06\],
+html.light .border-white\/\[0\.07\],
+html.light .border-white\/\[0\.08\] {
+  border-color: rgba(15, 31, 23, 0.14);
+}
+
+html.light .text-emerald-300,
+html.light .text-emerald-200 {
+  color: #0e7a33;
+}
+html.light .text-sky-300 {
+  color: #0369a1;
+}
+html.light .text-amber-300,
+html.light .text-amber-200 {
+  color: #b45309;
+}
+html.light .text-\[\#f7c552\] {
+  color: #9a6700;
+}
+html.light .text-violet-300,
+html.light .text-violet-100 {
+  color: #6d28d9;
+}
+html.light .text-red-300,
+html.light .text-red-200 {
+  color: #b91c1c;
+}
+html.light .text-lime-300 {
+  color: #3f6212;
+}
+html.light .text-orange-300,
+html.light .text-orange-200\/80 {
+  color: #c2410c;
+}
+
+/* Keep solid green / orange accent buttons crisp white text in light mode */
+html.light .bg-\[\#1db947\],
+html.light .bg-\[\#ff6a1a\],
+html.light .bg-red-500 {
+  color: #ffffff !important;
+}
+
+html.light .location-picker-dark .leaflet-tile-pane {
+  filter: none;
+}
+
+/* Keep the aerial night satellite hero & its white overlay copy dark */
+html.light #network-hero {
+  background-color: #070b0d;
+}
+html.light #network-hero .text-white {
+  color: #ffffff;
+}
+html.light #network-hero .text-white\/90 {
+  color: rgba(255, 255, 255, 0.9);
+}
+html.light #network-hero .text-white\/65 {
+  color: rgba(255, 255, 255, 0.72);
+}
+html.light #network-hero .text-white\/55,
+html.light #network-hero .text-white\/50 {
+  color: rgba(255, 255, 255, 0.65);
+}
+html.light #network-hero .text-emerald-300 {
+  color: #6ee7b7;
+}
+html.light #network-hero .bg-black\/40 {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+html.light #network-hero .bg-\[\#090e10\]\/65 {
+  background-color: rgba(9, 14, 16, 0.72);
+}
+html.light #network-hero .border-white\/15,
+html.light #network-hero .border-white\/10 {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+html.light select option {
+  background-color: #ffffff;
+  color: #0f1f17;
+}
+html.light ::-webkit-scrollbar-track {
+  background: #e9efec;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #b5c4bc;
+}
+/* Active white pill in role switcher / filters inside light mode */
+html.light header button.bg-white,
+html.light main button.bg-white {
+  background-color: #0f1f17;
+  color: #ffffff;
+}

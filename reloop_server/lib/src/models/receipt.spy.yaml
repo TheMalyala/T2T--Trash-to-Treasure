@@ -1,0 +1,12 @@
+class: Receipt
+table: t2t_receipt
+fields:
+  scope: String
+  requestKey: String
+  fingerprint: String
+  response: String
+  createdAt: DateTime
+indexes:
+  unique_request:
+    fields: scope,requestKey
+    unique: true

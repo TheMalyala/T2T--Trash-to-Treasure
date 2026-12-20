@@ -1,0 +1,12 @@
+class: ExchangeEvent
+table: t2t_event
+fields:
+  eventKey: String
+  memberId: int
+  action: String
+  createdAt: DateTime
+  data: String
+indexes:
+  unique_event_key:
+    fields: eventKey
+    unique: true

@@ -1,0 +1,757 @@
+openapi: 3.0.3
+info: {title: T2T, version: 0.1.0}
+paths:
+  /api/orders:
+    get:
+      security: [{session: []}]
+      parameters:
+        - {in: query, name: status, schema: {type: string}}
+        - {in: query, name: stream, schema: {type: string}}
+      responses:
+        '200':
+          description: Role-scoped orders list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {type: object, additionalProperties: true}}
+        '403': {description: Forbidden}
+  /api/orders/{id}:
+    get:
+      security: [{session: []}]
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Scoped order detail with receiving split and invoice summary
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '403': {description: Forbidden}
+        '404': {description: Not found or not permitted}
+  /api/disputes:
+    post:
+      security: [{session: []}]
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId, line, grams, remedy, digest]
+              properties:
+                orderId: {type: string}
+                line: {type: string}
+                grams: {type: integer}
+                remedy: {type: string}
+                estimate: {type: integer}
+                uncertainty: {type: integer}
+                digest: {type: string}
+      responses:
+        '200':
+          description: Contested share frozen pending independent review
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Receipt'}
+        '403': {description: Self-review or unauthorized actor}
+        '409': {description: Idempotency or stale revision conflict}
+  /api/alerts:
+    post:
+      security: [{session: []}]
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [material, radiusMetres, targetGrams]
+              properties:
+                material: {type: string}
+                radiusMetres: {type: integer}
+                targetGrams: {type: integer}
+      responses:
+        '200':
+          description: Persisted waitlist alert
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Receipt'}
+        '409': {description: Duplicate key conflict}
+  /api/nodes:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Node health, queue retries and cyber-defense state
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '403': {description: Administrator or oversight role required}
+        '404': {description: Unavailable}
+  /api/anomalies:
+    post:
+      security: [{session: []}]
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ruleId, action, reason]
+              properties:
+                ruleId: {type: string}
+                action: {type: string, enum: [confirm, overturn, freeze, route]}
+                reason: {type: string}
+      responses:
+        '200':
+          description: Recorded human review decision on anomaly flag
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Receipt'}
+        '403': {description: Unauthorized actor}
+        '409': {description: Stale or conflicting key}
+  /api/ops:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Operator reconciliation, latency and outbox view
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [demoMode, liveMode, refreshedAt, reconciliation, latency, outbox, cases]
+                properties:
+                  demoMode: {type: boolean}
+                  liveMode: {type: string}
+                  refreshedAt: {type: string}
+                  reconciliation:
+                    type: object
+                    required: [status, alertCount, dispatchPaused, checks]
+                    properties:
+                      status: {type: string}
+                      alertCount: {type: integer}
+                      dispatchPaused: {type: boolean}
+                      checks:
+                        type: array
+                        items:
+                          type: object
+                          required: [id, label, status, violations, detail]
+                          properties:
+                            id: {type: string}
+                            label: {type: string}
+                            status: {type: string}
+                            violations: {type: integer}
+                            detail: {type: string}
+                  latency:
+                    type: array
+                    items:
+                      type: object
+                      required: [route, count, errors, p95Ms, targetMs]
+                      properties:
+                        route: {type: string}
+                        count: {type: integer}
+                        errors: {type: integer}
+                        p95Ms: {type: integer}
+                        targetMs: {type: integer}
+                  outbox:
+                    type: object
+                    required: [pending, sent, stale, oldestPendingSeconds, items]
+                    properties:
+                      pending: {type: integer}
+                      sent: {type: integer}
+                      stale: {type: integer}
+                      oldestPendingSeconds: {type: integer}
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          required: [eventKey, action, createdAt, sentAt, revision, ageSeconds, status]
+                          properties:
+                            eventKey: {type: string}
+                            action: {type: string}
+                            createdAt: {type: string}
+                            sentAt: {type: string, nullable: true}
+                            revision: {type: integer}
+                            ageSeconds: {type: integer}
+                            status: {type: string}
+                  cases:
+                    type: object
+                    required: [open, followUp, specialistOpen]
+                    properties:
+                      open: {type: integer}
+                      followUp: {type: integer}
+                      specialistOpen: {type: integer}
+  /api/metrics:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Role-scoped product intelligence and metric dictionary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [refreshedAt, scope, producer, buyer, twoSided, community, operator, dictionary]
+                properties:
+                  refreshedAt: {type: string}
+                  scope: {type: string}
+                  producer:
+                    type: object
+                    required: [freeGrams, heldGrams, committedGrams, listingCount, payablePaise, payableLines, status]
+                    properties:
+                      freeGrams: {type: integer}
+                      heldGrams: {type: integer}
+                      committedGrams: {type: integer}
+                      listingCount: {type: integer}
+                      payablePaise: {type: integer}
+                      payableLines: {type: integer}
+                      status: {type: string}
+                  buyer:
+                    type: object
+                    required: [requestedGrams, openGrams, heldGrams, acceptedGrams, awaitingDecisionGrams, closedUnfilledGrams, fillBp, landedPaisePerKg, receivedTrips, status]
+                    properties:
+                      requestedGrams: {type: integer}
+                      openGrams: {type: integer}
+                      heldGrams: {type: integer}
+                      acceptedGrams: {type: integer}
+                      awaitingDecisionGrams: {type: integer}
+                      closedUnfilledGrams: {type: integer}
+                      fillBp: {type: integer, nullable: true}
+                      landedPaisePerKg: {type: integer, nullable: true}
+                      receivedTrips: {type: integer}
+                      status: {type: string}
+                  twoSided:
+                    type: object
+                    required: [count, success, lower, upper, drift, status, sampling]
+                    properties:
+                      count: {type: integer}
+                      success: {type: integer}
+                      lower: {type: integer}
+                      upper: {type: integer}
+                      drift: {type: boolean}
+                      status: {type: string}
+                      sampling: {type: integer}
+                  community:
+                    type: object
+                    required: [supplyZones, incidentZones]
+                    properties:
+                      supplyZones:
+                        type: array
+                        items:
+                          type: object
+                          required: [cell, area, organisations, availableGrams]
+                          properties:
+                            cell: {type: string}
+                            area: {type: string}
+                            organisations: {type: integer}
+                            availableGrams: {type: integer}
+                      incidentZones:
+                        type: array
+                        items:
+                          type: object
+                          required: [cell, area, incidents, reporters]
+                          properties:
+                            cell: {type: string}
+                            area: {type: string}
+                            incidents: {type: integer}
+                            reporters: {type: integer}
+                  operator:
+                    type: object
+                    required: [acceptedGrams, outputGrams, residueGrams, unprovenGrams, coverageBp, yieldBp, casesTotal, casesClosed, casesOpen, reconciliationStatus]
+                    properties:
+                      acceptedGrams: {type: integer}
+                      outputGrams: {type: integer}
+                      residueGrams: {type: integer}
+                      unprovenGrams: {type: integer}
+                      coverageBp: {type: integer, nullable: true}
+                      yieldBp: {type: integer, nullable: true}
+                      casesTotal: {type: integer}
+                      casesClosed: {type: integer}
+                      casesOpen: {type: integer}
+                      reconciliationStatus: {type: string}
+                  dictionary:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, view, label, window, denominator, owner, refreshedAt]
+                      properties:
+                        id: {type: string}
+                        view: {type: string}
+                        label: {type: string}
+                        window: {type: string}
+                        denominator: {type: string}
+                        owner: {type: string}
+                        refreshedAt: {type: string}
+  /api/export:
+    get:
+      security: [{session: []}]
+      parameters:
+        - {in: query, name: scope, schema: {type: string, enum: [events, ledger, cases, assessments]}}
+        - {in: query, name: format, schema: {type: string, enum: [json, csv]}}
+      responses:
+        '200':
+          description: Redacted role-scoped audit export
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scope, demoMode, redacted, exportedAt, count, rows]
+                properties:
+                  scope: {type: string}
+                  demoMode: {type: boolean}
+                  redacted: {type: boolean}
+                  exportedAt: {type: string}
+                  count: {type: integer}
+                  rows: {type: array, items: {type: object, additionalProperties: true}}
+            text/csv:
+              schema: {type: string}
+        '404': {description: Unavailable for current role or scope}
+        '422': {description: Invalid format}
+  /api/launch:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Pilot launch-gate approval register
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [demoMode, liveMode, checkedBy, checkedAt, gates]
+                properties:
+                  demoMode: {type: boolean}
+                  liveMode: {type: string}
+                  checkedBy: {type: string}
+                  checkedAt: {type: string}
+                  gates:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, owner, status, evidenceRequired, disabledUntilApproved]
+                      properties:
+                        id: {type: string}
+                        owner: {type: string}
+                        status: {type: string}
+                        evidenceRequired: {type: string}
+                        disabledUntilApproved: {type: string}
+  /api/civic:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Scoped incident inbox, non-cash points and aggregate cells
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cases, cells, history, points]
+                properties:
+                  points: {type: integer}
+                  cases:
+                    type: array
+                    items:
+                      type: object
+                      required: [code, category, area, state, route, revision, reports, confirmed, first]
+                      properties:
+                        code: {type: string}
+                        category: {type: string}
+                        area: {type: string}
+                        state: {type: string}
+                        route: {type: string}
+                        revision: {type: integer}
+                        reports: {type: integer}
+                        confirmed: {type: boolean}
+                        first: {type: boolean}
+                  cells:
+                    type: array
+                    items:
+                      type: object
+                      required: [cell, area, count, updated, score]
+                      properties:
+                        cell: {type: string}
+                        area: {type: string}
+                        count: {type: integer}
+                        updated: {type: string}
+                        score: {type: integer}
+                  history:
+                    type: array
+                    items:
+                      type: object
+                      required: [delta, rule, state]
+                      properties:
+                        delta: {type: integer}
+                        rule: {type: string}
+                        state: {type: string}
+  /api/trips:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Assigned stops and separate balances
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [trips]
+                properties:
+                  trips:
+                    type: array
+                    items:
+                      type: object
+                      required: [plan, revision, state, form, grams, lines, custodian, gps]
+                      properties:
+                        plan: {type: string}
+                        revision: {type: integer}
+                        state: {type: string}
+                        form: {type: string}
+                        grams: {type: integer}
+                        custodian: {type: string}
+                        gps: {type: string}
+                        challenge: {type: string}
+                        eta: {type: string}
+                        replacement: {type: string}
+                        evidence: {type: string}
+                        lines:
+                          type: array
+                          items:
+                            type: object
+                            required: [code, grams]
+                            properties:
+                              code: {type: string}
+                              grams: {type: integer}
+                        details:
+                          type: array
+                          items:
+                            type: object
+                            required: [lot, accepted, rejected, payable]
+                            properties:
+                              lot: {type: string}
+                              accepted: {type: integer}
+                              rejected: {type: integer}
+                              payable: {type: integer}
+                        accepted: {type: integer}
+                        pending: {type: integer}
+                        output: {type: integer}
+                        residue: {type: integer}
+                        unproven: {type: integer}
+                        payable: {type: integer}
+                        fill: {type: integer}
+                        coverage: {type: integer}
+                        yield: {type: integer}
+  /api/quality:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Scoped inspection queue and verified supplier outcomes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, profiles]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [code, revision, form, grams, declared, assessed, outcome]
+                      properties:
+                        code: {type: string}
+                        revision: {type: integer}
+                        form: {type: string}
+                        grams: {type: integer}
+                        declared: {type: string}
+                        assessed: {type: string}
+                        outcome: {type: string}
+                  profiles:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      required: [status, count, lower, upper, sampling, declaredBp, rejectionBp]
+                      properties:
+                        status: {type: string}
+                        count: {type: integer}
+                        lower: {type: integer}
+                        upper: {type: integer}
+                        sampling: {type: integer}
+                        declaredBp: {type: integer}
+                        rejectionBp: {type: integer}
+  /api/trade:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Participant-specific quotes and bidding windows
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [windows, plans]
+                properties:
+                  plans:
+                    type: array
+                    items:
+                      type: object
+                      required: [code, state, demand, revision]
+                      properties:
+                        code: {type: string}
+                        demand: {type: string}
+                        revision: {type: integer}
+                        state: {type: string}
+                  windows:
+                    type: array
+                    items:
+                      type: object
+                      required: [code, closed, owner, reserve, minimum, closes, form, grade, revision, bidRevision, bids]
+                      properties:
+                        code: {type: string}
+                        closed: {type: boolean}
+                        owner: {type: boolean}
+                        reserve: {type: integer}
+                        minimum: {type: integer}
+                        grade: {type: string}
+                        form: {type: string}
+                        closes: {type: string}
+                        revision: {type: integer}
+                        bidRevision: {type: integer}
+                        bids:
+                          type: array
+                          items:
+                            type: object
+                            required: [lot, price, landed, yieldBp]
+                            properties:
+                              lot: {type: string}
+                              price: {type: integer}
+                              landed: {type: integer}
+                              yieldBp: {type: integer}
+                              reason: {type: string}
+  /api/plan:
+    get:
+      security: [{session: []}]
+      parameters:
+        - {in: query, name: code, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Private quote
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, demand, revision, state, terms, expires, isBuyer]
+                properties:
+                  code: {type: string}
+                  demand: {type: string}
+                  isBuyer: {type: boolean}
+                  changed: {type: array, items: {type: string}}
+                  state: {type: string}
+                  expires: {type: string}
+                  revision: {type: integer}
+                  terms:
+                    type: object
+                    required: [form, grade, grams, lines, excluded, paisePerKg]
+                    properties:
+                      form: {type: string}
+                      grade: {type: string}
+                      grams: {type: integer}
+                      paisePerKg: {type: integer}
+                      alternative: {type: string, nullable: true}
+                      approvalRequired: {type: boolean}
+                      approvals: {type: array, items: {type: string}}
+                      parties: {type: array, items: {type: string}}
+                      previousPrice: {type: integer}
+                      window: {type: string}
+                      excluded: {type: object, additionalProperties: {type: string}}
+                      lines:
+                        type: array
+                        items:
+                          type: object
+                          required: [code, grams, metres]
+                          properties:
+                            code: {type: string}
+                            grams: {type: integer}
+                            metres: {type: integer}
+  /api/market:
+    get:
+      security: [{session: []}]
+      parameters:
+        - {in: query, name: direction, schema: {type: string}}
+        - {in: query, name: area, schema: {type: string}}
+        - {in: query, name: form, schema: {type: string}}
+        - {in: query, name: grade, schema: {type: string}}
+        - {in: query, name: view, schema: {type: string}}
+        - {in: query, name: radius, schema: {type: integer}}
+        - {in: query, name: days, schema: {type: integer}}
+        - {in: query, name: grams, schema: {type: integer}}
+      responses:
+        '200':
+          description: Listings and suppressed map cells
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, cells]
+                properties:
+                  cells: {type: object, additionalProperties: {type: integer}}
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [code, form, area, direction, grade, state, grams, metres, reason, revision]
+                      properties:
+                        code: {type: string}
+                        form: {type: string}
+                        area: {type: string}
+                        direction: {type: string}
+                        grade: {type: string}
+                        state: {type: string}
+                        grams: {type: integer}
+                        metres: {type: integer}
+                        reason: {type: string}
+                        revision: {type: integer}
+  /api/command:
+    post:
+      security: [{session: []}]
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: {type: string}
+                code: {type: string}
+                revision: {type: integer}
+                approve: {type: boolean}
+                gross: {type: integer}
+                tare: {type: integer}
+                estimate: {type: integer}
+                uncertainty: {type: integer}
+                scaleValid: {type: boolean}
+                challenge: {type: string}
+                evidence: {type: string}
+                output: {type: integer}
+                residue: {type: integer}
+                age: {type: integer}
+                attest: {type: boolean}
+                category: {type: string}
+                route: {type: string}
+                readings:
+                  type: array
+                  items:
+                    type: object
+                    required: [lot, accepted, weight, grade]
+                    properties:
+                      lot: {type: string}
+                      accepted: {type: integer}
+                      weight: {type: integer}
+                      grade: {type: string}
+                price: {type: integer}
+                seconds: {type: integer}
+                lot: {type: string}
+                grams: {type: integer}
+                form: {type: string}
+                area: {type: string}
+                grade: {type: string}
+      responses:
+        '200':
+          description: Saved command
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Receipt'}
+        default:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+  /api/health:
+    get:
+      responses:
+        '200':
+          description: Database and GIS available
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, seed_clock]
+                properties:
+                  status: {type: string}
+                  seed_clock: {type: string}
+  /api/session:
+    get:
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Current member
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Identity'}
+        '401': {description: Session expired}
+  /api/demo:
+    post:
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: {$ref: '#/components/schemas/Role'}
+      responses:
+        '200':
+          description: Demo session receipt
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/Receipt'}
+                  - type: object
+                    required: [token]
+                    properties:
+                      token: {type: string}
+        '409': {description: Key already used for a different request}
+        '422': {description: Invalid input}
+        '429': {description: Throttled}
+        '503': {description: Database unavailable}
+components:
+  securitySchemes:
+    session: {type: http, scheme: bearer}
+  schemas:
+    Role:
+      type: string
+      enum: [producer, seller1, seller2, seller3, buyer, buyer2, driver, inspector, resident, resident2, resident3, caseDesk, finance, admin]
+    Identity:
+      type: object
+      required: [person, organisation, role, revision]
+      properties:
+        person: {type: string}
+        organisation: {type: string}
+        role: {$ref: '#/components/schemas/Role'}
+        revision: {type: integer}
+    Receipt:
+      type: object
+      required: [resource_id, event_id, revision, status, next_action, correlation_id]
+      properties:
+        resource_id: {type: string}
+        event_id: {type: string}
+        revision: {type: integer}
+        status: {type: string}
+        next_action: {type: string}
+        correlation_id: {type: string}
+

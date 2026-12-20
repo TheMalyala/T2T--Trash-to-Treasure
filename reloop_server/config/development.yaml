@@ -1,0 +1,21 @@
+apiServer:
+  port: 8090
+  publicHost: localhost
+  publicPort: 8090
+  publicScheme: http
+webServer:
+  port: 8092
+  publicHost: localhost
+  publicPort: 8092
+  publicScheme: http
+database:
+  host: 127.0.0.1
+  port: 55432
+  name: t2t_demo
+  user: postgres
+  requireSsl: false
+  isUnixSocket: false
+maxRequestSize: 65536
+sessionLogs:
+  persistentEnabled: false
+  consoleEnabled: false

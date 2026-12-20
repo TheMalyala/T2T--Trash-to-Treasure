@@ -1,0 +1,11 @@
+class: Member
+table: t2t_member
+fields:
+  person: String
+  organisation: String
+  role: String
+  revision: int, default=1
+indexes:
+  member_identity:
+    fields: person,organisation
+    unique: true

@@ -1,0 +1,16 @@
+class: BidWindow
+table: t2t_window
+fields:
+  code: String
+  owner: String
+  demand: String
+  reserve: int
+  minimum: int
+  grade: String
+  opens: DateTime
+  closes: DateTime
+  revision: int
+indexes:
+  unique_window:
+    fields: code
+    unique: true

@@ -1,0 +1,24 @@
+class: Assessment
+table: t2t_assessment
+fields:
+  lot: String
+  supplier: String
+  form: String
+  spec: String
+  revision: int
+  declared: String
+  assessed: String
+  receiver: String?
+  outcome: String
+  rejected: int
+  grams: int
+  inspector: String
+  procedure: String
+  readings: String
+  recorded: DateTime
+indexes:
+  assessment_version:
+    fields: lot,revision
+    unique: true
+  assessment_history:
+    fields: supplier,form,spec,recorded

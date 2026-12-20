@@ -1,0 +1,12 @@
+class: Allocation
+table: t2t_allocation
+fields:
+  plan: String
+  lot: String
+  grams: int
+  state: String
+  revision: int
+indexes:
+  unique_share:
+    fields: plan,lot
+    unique: true

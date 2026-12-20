@@ -1,0 +1,10 @@
+class: Outbox
+table: t2t_outbox
+fields:
+  eventKey: String
+  sentAt: DateTime?
+  revision: int, default=1
+indexes:
+  outbox_event:
+    fields: eventKey
+    unique: true

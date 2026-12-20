@@ -1,0 +1,14 @@
+class: Plan
+table: t2t_plan
+fields:
+  code: String
+  owner: String
+  demand: String
+  terms: String
+  state: String
+  expires: DateTime
+  revision: int
+indexes:
+  unique_plan:
+    fields: code
+    unique: true

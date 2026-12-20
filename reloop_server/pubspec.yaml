@@ -1,0 +1,13 @@
+name: t2t_server
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.2
+dependencies:
+  serverpod: 4.2.0
+  postgres: ^3.7.2
+  crypto: ^3.0.6
+  uuid: ^4.5.1
+dev_dependencies:
+  test: ^1.26.0
+  lints: ^6.0.0

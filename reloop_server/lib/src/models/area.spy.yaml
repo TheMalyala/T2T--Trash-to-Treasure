@@ -1,0 +1,11 @@
+class: PilotArea
+table: t2t_area
+fields:
+  label: String
+  cell: String
+  latitudeE6: int
+  longitudeE6: int
+indexes:
+  pilot_area_label:
+    fields: label
+    unique: true

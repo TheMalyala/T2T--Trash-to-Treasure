@@ -1,0 +1,16 @@
+class: Trip
+table: t2t_trip
+fields:
+  plan: String
+  revision: int
+  state: String
+  buyer: String
+  driver: String
+  receiver: String
+  challenge: String
+  expires: DateTime
+  evidence: String
+indexes:
+  trip_once:
+    fields: plan
+    unique: true

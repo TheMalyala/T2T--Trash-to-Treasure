@@ -1,0 +1,17 @@
+class: Incident
+table: t2t_incident
+fields:
+  code: String
+  cell: String
+  area: String
+  category: String
+  state: String
+  route: String
+  evidence: String
+  opened: DateTime
+  updated: DateTime
+  revision: int
+indexes:
+  incident_code:
+    fields: code
+    unique: true

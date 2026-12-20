@@ -1,0 +1,15 @@
+class: LedgerEntry
+table: t2t_ledger
+fields:
+  plan: String
+  lot: String
+  account: String
+  unit: String
+  amount: int
+  source: String
+  actor: String
+  createdAt: DateTime
+indexes:
+  ledger_source:
+    fields: plan,lot,account,source
+    unique: true

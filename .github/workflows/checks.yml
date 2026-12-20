@@ -1,0 +1,53 @@
+name: T2T checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: |
+          python -m venv .tools/solver
+          .tools/solver/bin/python -m pip install -r tools/requirements.lock
+          .tools/solver/bin/python -m pytest -q tools/test_solver.py
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.3
+      - run: |
+          node tools/setup.mjs
+          docker compose -f infra/compose.yaml up -d --wait
+          node tools/run.mjs install
+          node tools/run.mjs lint
+          node tools/run.mjs unit
+      - run: |
+          cd *-command-ui
+          npm ci
+          npm run generate
+          git diff --exit-code src/api.generated.ts
+          npm run lint
+          npm run test
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: API, database, reset and browser checks
+        run: |
+          node tools/run.mjs api test >test.log 2>&1 &
+          node tools/run.mjs api >demo.log 2>&1 &
+          for port in 8092 8192; do
+            curl -sS --retry 60 --retry-connrefused --retry-delay 2 "http://127.0.0.1:$port/api/health"
+          done
+          node tools/verify.mjs test
+          node tools/reservations.mjs
+          node tools/verify.mjs demo --restart-demo
+          if node tools/run.mjs reset test >reset.log 2>&1; then exit 1; fi
+          grep 'Reset refused outside t2t_demo' reset.log
+          npm --prefix *-command-ui run e2e
+      - if: always()
+        run: docker compose -f infra/compose.yaml down

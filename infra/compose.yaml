@@ -1,0 +1,25 @@
+name: t2t
+x-db: &db
+  image: postgis/postgis:17-3.5
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres -d $$POSTGRES_DB && psql -U postgres -d $$POSTGRES_DB -c 'SELECT postgis_version()'"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+services:
+  demo:
+    <<: *db
+    environment:
+      POSTGRES_DB: t2t_demo
+      POSTGRES_PASSWORD: ${T2T_DEMO_PASSWORD:?Run the local setup}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["demo_data:/var/lib/postgresql/data"]
+  test:
+    <<: *db
+    environment:
+      POSTGRES_DB: t2t_test
+      POSTGRES_PASSWORD: ${T2T_TEST_PASSWORD:?Run the local setup}
+    ports: ["127.0.0.1:55433:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+volumes:
+  demo_data:

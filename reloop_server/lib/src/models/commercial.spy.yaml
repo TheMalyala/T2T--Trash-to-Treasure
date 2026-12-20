@@ -1,0 +1,13 @@
+class: CommercialRecord
+table: t2t_commercial
+fields:
+  category: String
+  reference: String
+  actor: String
+  revision: int
+  payload: String
+  createdAt: DateTime
+indexes:
+  unique_commercial_version:
+    fields: category,reference,actor,revision
+    unique: true
